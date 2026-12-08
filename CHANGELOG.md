@@ -4,6 +4,11 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-08
+
+### Changed
+- Rewrote the README: features, install and peer dependencies, provider configuration table, backend contract, contributing and security sections.
+
 ## [0.1.0] - 2026-12-08
 
 ### Added

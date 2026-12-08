@@ -1,34 +1,65 @@
 # ice-kit-ui
 
-Reusable React components for viewing Indonesian casemix claims and FHIR encounters: EMR detail, cost detail, DICOM imaging, and provenance / TTE signature history. Extracted from the claims console front end.
+[![CI](https://github.com/Indonesia-Casemix-Center/ice-kit-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/Indonesia-Casemix-Center/ice-kit-ui/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Indonesia-Casemix-Center/ice-kit-ui)](https://github.com/Indonesia-Casemix-Center/ice-kit-ui/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 
-> Status: pre-release (`0.x`). The API can still change between minor versions. Built on MUI 7; a shadcn + Tailwind version is planned for 1.0.
+Reusable React components for viewing Indonesian casemix claims and FHIR encounters: EMR detail, cost detail, DICOM imaging, and provenance / TTE (electronic signature) history. Extracted from the claims console front end, and backend-agnostic: you supply the data layer.
 
-## Install
+> **Status: pre-release (`0.x`).** The API can still change between minor versions. Built on MUI 7; a shadcn + Tailwind version is planned for 1.0.
+
+## Contents
+
+- [Features](#features)
+- [Installation](#installation)
+- [Quick start](#quick-start)
+- [Backend contract](#backend-contract)
+- [Configuration](#configuration)
+- [Documentation](#documentation)
+- [Development](#development)
+- [Contributing and security](#contributing-and-security)
+- [Roadmap](#roadmap)
+- [License](#license)
+
+## Features
+
+- **`IntegratedViewer`**: encounter timeline with SOAP, resume, surgical note (with safety checklist), anesthesia, delivery and death-certificate cards, and FHIR resource renderers (observations, conditions, allergies, risk assessments, medications, procedures, documents, and more).
+- **Cost detail**: per-encounter billing status (not invoiced, partially invoiced, invoiced), charge-item table with sorting, and invoice totals.
+- **Provenance and TTE history**: signature status per resource and per historical version, with an adapter for the host's signing cart.
+- **`ClaimViewer`** and a claim-confidence dock that scores claim completeness across 12 dimensions.
+- **DICOM viewer** (stack and MPR), loaded lazily so the main bundle never pulls in Cornerstone.
+- **Bring your own backend**: a small `IceClient` interface, a fetch helper, and an OpenAPI description of the expected routes.
+- **Theming and i18n**: console-faithful default theme, `--ice-*` design tokens, Indonesian default labels that you can override per key.
+- **Privacy by default**: no persistence unless you opt in; fixtures are synthetic and `yarn scan` guards against leaking real identifiers.
+
+## Installation
 
 The package is distributed from GitHub. Pick one:
 
 ```bash
 # 1. Release tag that carries a built dist (recommended)
-yarn add github:Indonesia-Casemix-Center/ice-kit-ui#v0.1.0-dist
-npm install github:Indonesia-Casemix-Center/ice-kit-ui#v0.1.0-dist
-bun add github:Indonesia-Casemix-Center/ice-kit-ui#v0.1.0-dist
+yarn add github:Indonesia-Casemix-Center/ice-kit-ui#v0.1.1-dist
+npm install github:Indonesia-Casemix-Center/ice-kit-ui#v0.1.1-dist
+bun add github:Indonesia-Casemix-Center/ice-kit-ui#v0.1.1-dist
 
 # 2. Tarball attached to the GitHub Release
-yarn add https://github.com/Indonesia-Casemix-Center/ice-kit-ui/releases/download/v0.1.0/indonesia-casemix-center-ice-kit-ui-0.1.0.tgz
+yarn add https://github.com/Indonesia-Casemix-Center/ice-kit-ui/releases/download/v0.1.1/indonesia-casemix-center-ice-kit-ui-0.1.1.tgz
 ```
 
-The plain `#v0.1.0` tag has no `dist/` (it is gitignored on `main`); use the `-dist` tag or the tarball.
+The plain `#v0.1.1` tag has no `dist/` (it is gitignored on `main`); use the `-dist` tag or the tarball.
 
-### Peer dependencies
+### Requirements and peer dependencies
 
-Required: `react`, `react-dom` (19), `@mui/material` (7), `@emotion/react`, `@emotion/styled`, `@tanstack/react-query` (5).
+Node 20 or newer.
 
-Optional: `apexcharts` + `react-apexcharts` (charts), and `@cornerstonejs/core`, `@cornerstonejs/tools`, `@cornerstonejs/dicom-image-loader`, `@cornerstonejs/streaming-image-volume-loader` (DICOM viewer). The main bundle never imports Cornerstone statically; it is loaded lazily when a DICOM viewer opens. "Optional" means optional at runtime: the charts and the DICOM viewer load these packages with a dynamic `import()`, and bundlers (Vite, webpack, Bun) fail to resolve a missing package even when that code never runs. If you bundle your app, install all of them. npm and Bun install the required peers automatically but never the optional ones; yarn 1 installs none.
+| Kind | Packages |
+|---|---|
+| Required | `react`, `react-dom` (19), `@mui/material` (7), `@emotion/react`, `@emotion/styled`, `@tanstack/react-query` (5) |
+| Optional | `apexcharts` + `react-apexcharts` (charts); `@cornerstonejs/core`, `@cornerstonejs/tools`, `@cornerstonejs/dicom-image-loader`, `@cornerstonejs/streaming-image-volume-loader` (DICOM) |
 
-## Documentation
+"Optional" means optional at runtime. Charts and the DICOM viewer load these packages with a dynamic `import()`, and bundlers (Vite, webpack, Bun) fail to resolve a missing package even when that code never runs. **If you bundle your app, install all of them.** npm and Bun install the required peers automatically but never the optional ones; yarn 1 installs none.
 
-Guide: [getting started](./docs/guide/getting-started.md), [connecting a backend](./docs/guide/backend.md), [reference](./docs/guide/reference.md), [troubleshooting](./docs/guide/troubleshooting.md). Working code: [`examples/snippets`](./examples/snippets) (type-checked in CI) and the runnable [`examples/demo`](./examples/demo). AI agents: start from [`llms.txt`](./llms.txt).
+For the exact typography also install `@fontsource-variable/public-sans` and `@fontsource/barlow`.
 
 ## Quick start
 
@@ -67,9 +98,7 @@ export function ClaimPage({ sep }: { sep: string }) {
 
 With axios, pass your instance as `request` (it only needs `({ method, url, params, data, signal }) => Promise<{ data }>`).
 
-### Without claim data
-
-To view encounters only (no `/claims/{sep}/detail`), pass `encounterIds` instead of `fetchStrategy`. The claim sections are hidden and bundles come from `client.getEncounterEverything` (or your `fetchEncounterBundles`):
+**Without claim data**: to view encounters only, pass `encounterIds` instead of `fetchStrategy`. The claim sections are hidden and bundles come from `client.getEncounterEverything` (or your `fetchEncounterBundles`).
 
 ```tsx
 <IntegratedViewer encounterIds={ids} breadcrumbConfig={{ heading: 'Encounter Viewer', links: [] }} />
@@ -77,7 +106,7 @@ To view encounters only (no `/claims/{sep}/detail`), pass `encounterIds` instead
 
 ## Backend contract
 
-`createIceClient` calls these routes relative to your `request` base URL. If your backend differs, implement the `IceClient` interface yourself instead.
+`createIceClient` calls these routes relative to your `request` base URL. If your backend differs, implement the `IceClient` interface yourself. The full description is in [`docs/guide/openapi.yaml`](./docs/guide/openapi.yaml).
 
 | Route | Purpose |
 |---|---|
@@ -87,11 +116,27 @@ To view encounters only (no `/claims/{sep}/detail`), pass `encounterIds` instead
 | `GET /fhir/CoverageEligibilityResponse` | Eligibility by SEP |
 | `GET /fhir/{Type}/{id}/_history[/{vid}]` | Resource history and versions |
 | `GET /fhir/{Type}/{id}/provenance` | Provenance / signature status |
+| `GET /fhir/Provenance?target={Type}/{id}/_history/{vid}` | Version-pinned signature lookup (optional, `searchProvenanceByVersionTarget`) |
 | `GET /imaging-study`, `/imaging-study/rendered`, `/imaging-study/dicom`, `/imaging-study/dicom-web` | Imaging |
 
-## Theming and tokens
+## Configuration
 
-`IceKitProvider` applies the claims-console theme to the viewer (`theme="light" | "dark"`, or `"inherit"` to use your own MUI theme, which still works). Load `@fontsource-variable/public-sans` and `@fontsource/barlow` for the exact typography. Components read `theme.palette` and `--ice-*` CSS variables with MUI fallbacks.
+All configuration goes through `IceKitProvider`.
+
+| Prop | Purpose |
+|---|---|
+| `client` | Your `IceClient` (required) |
+| `theme` | `"light"` (default), `"dark"`, or `"inherit"` to use your own MUI theme |
+| `labels`, `locale`, `currency` | Override UI text, number and date formatting |
+| `cache` | Opt-in persistence (see [Caching and PHI](#caching-and-phi)) |
+| `tte` | Bridge to your TTE signing cart (see [TTE signing cart](#tte-signing-cart)) |
+| `tteMandatoryFacilityCodes` | Facility codes (`kode_rs`) where TTE counts as mandatory in the claim-confidence score. Default: none |
+| `onConfidenceComputed` | Called with `(sep, { percentage, passed, total, status })` when confidence is computed, so the host can store it |
+| `onNotify`, `renderLink` | Hook transient messages and link rendering into your app |
+
+### Theming and tokens
+
+The provider scopes the claims-console theme to the viewer subtree. Components read `theme.palette` and `--ice-*` CSS variables with MUI fallbacks, so they also work on any MUI theme.
 
 ```tsx
 import { ThemeProvider } from '@mui/material/styles';
@@ -103,9 +148,9 @@ import '@indonesia-casemix-center/ice-kit-ui/tokens.css'; // optional
 
 Token names mirror shadcn variables (`--ice-background`, `--ice-primary`, `--ice-border`, `--ice-radius`, ...) to ease the 1.0 migration.
 
-## Labels and locale
+### Labels and locale
 
-Default UI text is Indonesian. Override any key through the provider:
+Default UI text is Indonesian. Override any key:
 
 ```tsx
 <IceKitProvider client={client} labels={{ 'common.close': 'Close' }} locale="en-US" currency="USD">
@@ -113,7 +158,7 @@ Default UI text is Indonesian. Override any key through the provider:
 
 Keys are grouped by area (`viewer.*`, `emr.*`, `cost.*`, `claim.*`, `dicom.*`, `history.*`, `tte.*`, `common.*`); see `defaultLabels`. FHIR data (code-system displays) is rendered as received.
 
-## Caching and PHI
+### Caching and PHI
 
 Persistence is **off by default**. Encounter bundles and claim detail contain patient data. Enable only if your policy allows it:
 
@@ -123,7 +168,7 @@ Persistence is **off by default**. Encounter bundles and claim detail contain pa
 
 Keys live under the `ice-kit:` prefix in `sessionStorage`; call `clearIceKitCache()` on logout. DICOM image caching (`cache.dicom`) uses `localStorage` and is also opt-in.
 
-## DICOM
+### DICOM
 
 Install the optional Cornerstone peers. Configure auth for image requests when needed:
 
@@ -131,7 +176,7 @@ Install the optional Cornerstone peers. Configure auth for image requests when n
 import { configureCornerstoneAuth } from '@indonesia-casemix-center/ice-kit-ui/dicom';
 ```
 
-## TTE signing cart
+### TTE signing cart
 
 The library does not sign anything. It can list and jump to resources through an adapter you supply:
 
@@ -141,12 +186,19 @@ The library does not sign anything. It can list and jump to resources through an
 
 Optional hooks: `onToggleResource` (shows per-resource add buttons), `syncEncounters`, `renderSignatureActions`, `renderItemActions`. Without an adapter every TTE feature is hidden.
 
-## Extending renderers
+### Custom renderers
 
 ```ts
 import { registerResourceRenderer } from '@indonesia-casemix-center/ice-kit-ui';
 registerResourceRenderer('MyResource', MyRenderer);
 ```
+
+## Documentation
+
+- Guide: [getting started](./docs/guide/getting-started.md), [connecting a backend](./docs/guide/backend.md), [reference](./docs/guide/reference.md), [troubleshooting](./docs/guide/troubleshooting.md)
+- Working code: [`examples/snippets`](./examples/snippets) (type-checked in CI) and the runnable [`examples/demo`](./examples/demo)
+- Release history: [CHANGELOG.md](./CHANGELOG.md)
+- AI agents: start from [`llms.txt`](./llms.txt)
 
 ## Development
 
@@ -155,7 +207,11 @@ yarn install
 yarn lint && yarn typecheck && yarn test && yarn scan && yarn build && yarn check:bundle
 ```
 
-A demo app lives in `examples/demo` (not published). See [CONTRIBUTING.md](./CONTRIBUTING.md) and [SECURITY.md](./SECURITY.md).
+The demo app in `examples/demo` is not published. Releases are cut by pushing a `vX.Y.Z` tag on `main`; the release workflow builds, attaches the tarball and publishes the `-dist` tag.
+
+## Contributing and security
+
+Contributions are welcome; read [CONTRIBUTING.md](./CONTRIBUTING.md) first. This is a public repository for health-care software: **never commit patient data, real SEP or card numbers, or internal hostnames**. Report vulnerabilities as described in [SECURITY.md](./SECURITY.md), not in public issues.
 
 ## Roadmap
 
@@ -163,8 +219,4 @@ A demo app lives in `examples/demo` (not published). See [CONTRIBUTING.md](./CON
 
 ## License
 
-MIT, see [LICENSE](./LICENSE).
-
-## Organization
-
-Indonesia Casemix Center
+[MIT](./LICENSE) © 2025 Adiet
