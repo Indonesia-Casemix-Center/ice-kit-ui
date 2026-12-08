@@ -24,7 +24,7 @@ export function ClaimPage({ sep }: { sep: string }) {
       <IceKitProvider client={client}>
         <IntegratedViewer
           fetchKey={sep}
-          fetchStrategy={async () => (await client.getClaimDetailBySep!(sep)).data}
+          fetchStrategy={async () => (await client.getClaimDetailBySep!(sep))!}
           breadcrumbConfig={{ heading: 'Claim detail', links: [{ name: 'Claims', href: '/claims' }] }}
         />
       </IceKitProvider>
