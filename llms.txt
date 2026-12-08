@@ -28,7 +28,7 @@ npm/bun install required peers only; yarn 1 installs none. Browser only: render 
       <IceKitProvider client={client}>
         <IntegratedViewer
           fetchKey={sep}                                   // stable id, avoids refetch on re-render
-          fetchStrategy={async () => (await client.getClaimDetailBySep!(sep)).data}
+          fetchStrategy={async () => (await client.getClaimDetailBySep!(sep))!}
           breadcrumbConfig={{ heading: 'Claim detail', links: [] }}
         />
       </IceKitProvider>
@@ -41,7 +41,7 @@ Encounter-only mode: pass `encounterIds={string[]}` instead of `fetchStrategy`; 
 - Always wrap in `QueryClientProvider` > `IceKitProvider`. Create `QueryClient` and the client once, outside render.
 - `breadcrumbConfig` is required on `IntegratedViewer`: `{ heading, links: [{ name, href? }] }`.
 - Different backend: implement the `IceClient` interface (types exported) instead of `createIceClient`. Missing feature: return an empty Bundle / [] / empty provenance, do not throw. See examples/snippets/custom-client.ts.
-- Backend responses: encounter bundle and FHIR calls return raw FHIR JSON; claim detail and provenance return `{ statusCode, message, data, paging }`.
+- Backend responses: encounter bundle and FHIR calls return raw FHIR JSON; claim detail and provenance are wrapped in YOUR envelope; pass `unwrap` to `createIceClient` (default: console `{ statusCode, message, data, paging }`). See docs/guide/api-dependencies.md.
 - Default UI text is Indonesian. Override with provider `labels`, `locale`, `currency`.
 - PHI cache is off. `cache={{ encounterBundles: true }}` stores bundles in sessionStorage under `ice-kit:`; call `clearIceKitCache()` on logout.
 - DICOM image requests bypass `request`: pass `getAuthHeaders`/`withCredentials` to `createIceClient` and call `configureCornerstoneAuth` from `@indonesia-casemix-center/ice-kit-ui/dicom`.
