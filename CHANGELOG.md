@@ -4,6 +4,11 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-08
+
+### Added
+- Logo (`docs/assets/logo.svg`) and a centered README header.
+
 ## [0.1.1] - 2026-12-08
 
 ### Changed

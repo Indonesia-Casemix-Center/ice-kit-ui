@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title-alt-1">
+  <title id="title-alt-1">ice-kit-ui logo alternative 1 — Crystalline Hex-Kit Prism</title>
+  <defs>
+    <linearGradient id="bg-1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1C252E"/>
+      <stop offset="1" stop-color="#141A21"/>
+    </linearGradient>
+    <radialGradient id="aura-1" cx="0.5" cy="0.35" r="0.65">
+      <stop offset="0" stop-color="#00B8D9" stop-opacity="0.22"/>
+      <stop offset="0.55" stop-color="#00A76F" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#141A21" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="border-1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#00B8D9" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#00A76F" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="facet-top" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#CAFDF5"/>
+      <stop offset="0.55" stop-color="#61F3F3"/>
+      <stop offset="1" stop-color="#5BE49B"/>
+    </linearGradient>
+    <linearGradient id="facet-left" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#00B8D9"/>
+      <stop offset="1" stop-color="#006C9C"/>
+    </linearGradient>
+    <linearGradient id="facet-right" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5BE49B"/>
+      <stop offset="0.45" stop-color="#00A76F"/>
+      <stop offset="1" stop-color="#007867"/>
+    </linearGradient>
+    <linearGradient id="cross-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#C8FAD6"/>
+    </linearGradient>
+  </defs>
+
+  <!-- App squircle container -->
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#bg-1)"/>
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#aura-1)"/>
+  <rect x="9.5" y="9.5" width="237" height="237" rx="54.5" fill="none" stroke="url(#border-1)" stroke-width="3"/>
+
+  <!-- Outer subtle crystal wireframe halo -->
+  <polygon
+    points="128,36 208,82 208,174 128,220 48,174 48,82"
+    fill="none"
+    stroke="#61F3F3"
+    stroke-opacity="0.14"
+    stroke-width="2"
+    stroke-linejoin="round"
+  />
+
+  <!-- Top frosted facet (UI surface / ICE cap) -->
+  <polygon points="128,48 196,87 128,128 60,87" fill="url(#facet-top)"/>
+  <polygon points="128,57 181,87 128,117 75,87" fill="#FFFFFF" fill-opacity="0.22"/>
+
+  <!-- Left cyan facet (FHIR / DICOM imaging stream) -->
+  <polygon points="60,87 128,128 128,208 60,169" fill="url(#facet-left)"/>
+  <!-- Subtle EMR/DICOM isometric UI bars on left facet -->
+  <g stroke="#CAFDF5" stroke-opacity="0.6" stroke-width="5" stroke-linecap="round">
+    <line x1="73" y1="126" x2="96" y2="139"/>
+    <line x1="73" y1="143" x2="105" y2="161"/>
+    <line x1="73" y1="160" x2="95" y2="173"/>
+  </g>
+
+  <!-- Right emerald facet (Casemix claim & cost) -->
+  <polygon points="128,128 196,87 196,169 128,208" fill="url(#facet-right)"/>
+  <!-- Subtle ascending casemix bars on right facet -->
+  <g stroke="#C8FAD6" stroke-opacity="0.65" stroke-width="5" stroke-linecap="round">
+    <line x1="150" y1="179" x2="150" y2="161"/>
+    <line x1="165" y1="170" x2="165" y2="142"/>
+    <line x1="180" y1="161" x2="180" y2="125"/>
+  </g>
+
+  <!-- Uniform isometric seams & outer outline -->
+  <polygon
+    points="128,48 196,87 196,169 128,208 60,169 60,87"
+    fill="none"
+    stroke="#141A21"
+    stroke-width="6"
+    stroke-linejoin="round"
+  />
+  <g stroke="#141A21" stroke-width="6" stroke-linecap="round">
+    <line x1="128" y1="128" x2="60" y2="87"/>
+    <line x1="128" y1="128" x2="196" y2="87"/>
+    <line x1="128" y1="128" x2="128" y2="208"/>
+  </g>
+
+  <!-- Center clinical core node -->
+  <circle cx="128" cy="128" r="26" fill="#141A21" stroke="#CAFDF5" stroke-opacity="0.88" stroke-width="3"/>
+  <rect x="122.5" y="114" width="11" height="28" rx="3.5" fill="url(#cross-grad)"/>
+  <rect x="114" y="122.5" width="28" height="11" rx="3.5" fill="url(#cross-grad)"/>
+
+  <!-- TTE verified accent dot -->
+  <circle cx="196" cy="87" r="7" fill="#5BE49B" stroke="#141A21" stroke-width="3"/>
+</svg>

@@ -1,6 +1,6 @@
 {
   "name": "@indonesia-casemix-center/ice-kit-ui",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Reusable React UI kit for Indonesian casemix claim and FHIR encounter viewing.",
   "license": "MIT",
   "author": "Indonesia Casemix Center",

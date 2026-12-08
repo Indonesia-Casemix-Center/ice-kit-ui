@@ -1,10 +1,33 @@
-# ice-kit-ui
+<div align="center">
 
-[![CI](https://github.com/Indonesia-Casemix-Center/ice-kit-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/Indonesia-Casemix-Center/ice-kit-ui/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/Indonesia-Casemix-Center/ice-kit-ui)](https://github.com/Indonesia-Casemix-Center/ice-kit-ui/releases)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+<img src="docs/assets/logo.svg" width="112" alt="ice-kit-ui logo">
 
-Reusable React components for viewing Indonesian casemix claims and FHIR encounters: EMR detail, cost detail, DICOM imaging, and provenance / TTE (electronic signature) history. Extracted from the claims console front end, and backend-agnostic: you supply the data layer.
+<h1>ice-kit-ui</h1>
+
+<p><strong>React components for Indonesian casemix claims and FHIR encounters: EMR, cost, DICOM and TTE history in one viewer.</strong></p>
+
+<p><em>Bring your own backend. Zero app coupling. Lazy-loaded DICOM. Privacy by default.</em></p>
+
+<a href="https://github.com/Indonesia-Casemix-Center/ice-kit-ui/releases/latest"><img src="https://img.shields.io/badge/INSTALL-ice--kit--ui%20v0.1.2-00A76F?style=for-the-badge&labelColor=4a4a4a" alt="Install ice-kit-ui v0.1.2"></a>
+
+<br><br>
+
+<a href="https://github.com/Indonesia-Casemix-Center/ice-kit-ui/actions/workflows/ci.yml"><img src="https://github.com/Indonesia-Casemix-Center/ice-kit-ui/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+<img src="https://img.shields.io/badge/version-0.1.2-00A76F" alt="Version 0.1.2">
+<img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white" alt="React 19">
+<img src="https://img.shields.io/badge/MUI-7-007FFF?logo=mui&logoColor=white" alt="MUI 7">
+<img src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white" alt="TypeScript strict">
+<a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License MIT"></a>
+
+<p>
+  <a href="#features">Features</a> ·
+  <a href="#installation">Install</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#documentation">Docs</a> ·
+  <a href="#contributing-and-security">Contributing</a>
+</p>
+
+</div>
 
 > **Status: pre-release (`0.x`).** The API can still change between minor versions. Built on MUI 7; a shadcn + Tailwind version is planned for 1.0.
 
@@ -38,15 +61,15 @@ The package is distributed from GitHub. Pick one:
 
 ```bash
 # 1. Release tag that carries a built dist (recommended)
-yarn add github:Indonesia-Casemix-Center/ice-kit-ui#v0.1.1-dist
-npm install github:Indonesia-Casemix-Center/ice-kit-ui#v0.1.1-dist
-bun add github:Indonesia-Casemix-Center/ice-kit-ui#v0.1.1-dist
+yarn add github:Indonesia-Casemix-Center/ice-kit-ui#v0.1.2-dist
+npm install github:Indonesia-Casemix-Center/ice-kit-ui#v0.1.2-dist
+bun add github:Indonesia-Casemix-Center/ice-kit-ui#v0.1.2-dist
 
 # 2. Tarball attached to the GitHub Release
-yarn add https://github.com/Indonesia-Casemix-Center/ice-kit-ui/releases/download/v0.1.1/indonesia-casemix-center-ice-kit-ui-0.1.1.tgz
+yarn add https://github.com/Indonesia-Casemix-Center/ice-kit-ui/releases/download/v0.1.2/indonesia-casemix-center-ice-kit-ui-0.1.2.tgz
 ```
 
-The plain `#v0.1.1` tag has no `dist/` (it is gitignored on `main`); use the `-dist` tag or the tarball.
+The plain `#v0.1.2` tag has no `dist/` (it is gitignored on `main`); use the `-dist` tag or the tarball.
 
 ### Requirements and peer dependencies
 
