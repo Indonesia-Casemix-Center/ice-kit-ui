@@ -1,0 +1,464 @@
+openapi: 3.0.3
+info:
+  title: ice-kit-ui backend contract
+  version: 0.1.0
+  description: |
+    Routes that `createIceClient` calls. Paths are relative to the base URL you give `createFetchRequest`
+    (for example `/api`). Implement these, or implement the `IceClient` interface directly (see backend.md).
+
+    FHIR payloads are FHIR R4 JSON and are typed loosely here. Two routes wrap their payload in the
+    `CommonResponse` envelope (claim detail and provenance); every other route returns raw FHIR or a blob.
+    Errors: any non-2xx status; the client reads `message` from a JSON body when present.
+servers:
+  - url: /api
+security:
+  - bearerAuth: []
+  - cookieAuth: []
+tags:
+  - name: Claims
+  - name: FHIR
+  - name: Provenance
+  - name: Imaging
+paths:
+  /claims/{sep}/detail:
+    get:
+      tags: [Claims]
+      operationId: getClaimDetailBySep
+      summary: Claim detail (claim mode only; optional in IceClient)
+      parameters:
+        - name: sep
+          in: path
+          required: true
+          description: Claim id (SEP)
+          schema: { type: string }
+      responses:
+        '200':
+          description: Wrapped claim detail
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ClaimDetail'
+        default:
+          $ref: '#/components/responses/Error'
+  /fhir/Encounter/{id}/$everything:
+    get:
+      tags: [FHIR]
+      operationId: getEncounterEverything
+      summary: Encounter with all related resources
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Raw FHIR Bundle. `entry[].resource` holds the Encounter and its Condition, Observation, Procedure, MedicationRequest, ServiceRequest, Composition, etc.
+          content:
+            application/fhir+json:
+              schema:
+                $ref: '#/components/schemas/Bundle'
+        default:
+          $ref: '#/components/responses/Error'
+  /fhir/patient/{id}:
+    get:
+      tags: [FHIR]
+      operationId: getPatientById
+      summary: Patient (optional in IceClient)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Raw FHIR Patient
+          content:
+            application/fhir+json:
+              schema:
+                $ref: '#/components/schemas/Resource'
+        default:
+          $ref: '#/components/responses/Error'
+  /fhir/encounter:
+    get:
+      tags: [FHIR]
+      operationId: searchEncountersBySubject
+      summary: Encounters of a patient
+      parameters:
+        - name: subject
+          in: query
+          required: true
+          description: 'Patient reference, e.g. Patient/{id}'
+          schema: { type: string }
+      responses:
+        '200':
+          description: Raw FHIR searchset Bundle
+          content:
+            application/fhir+json:
+              schema:
+                $ref: '#/components/schemas/Bundle'
+        default:
+          $ref: '#/components/responses/Error'
+  /fhir/CoverageEligibilityResponse:
+    get:
+      tags: [FHIR]
+      operationId: searchCoverageEligibilityResponseBySep
+      summary: Eligibility response by claim id
+      parameters:
+        - name: identifier
+          in: query
+          required: true
+          description: The SEP
+          schema: { type: string }
+      responses:
+        '200':
+          description: Raw FHIR searchset Bundle (may be empty)
+          content:
+            application/fhir+json:
+              schema:
+                $ref: '#/components/schemas/Bundle'
+        default:
+          $ref: '#/components/responses/Error'
+  /fhir/{resourceType}/{id}/_history:
+    get:
+      tags: [FHIR]
+      operationId: getFhirResourceHistory
+      summary: Version list. The next page is fetched from `link[relation=next]`, which must keep this path shape.
+      parameters:
+        - $ref: '#/components/parameters/ResourceType'
+        - $ref: '#/components/parameters/ResourceId'
+        - name: _count
+          in: query
+          schema: { type: integer }
+        - name: _since
+          in: query
+          schema: { type: string }
+        - name: _page_token
+          in: query
+          description: Passed through from `link.next`
+          schema: { type: string }
+      responses:
+        '200':
+          description: FHIR history Bundle (`type` is `history`)
+          content:
+            application/fhir+json:
+              schema:
+                $ref: '#/components/schemas/HistoryBundle'
+        default:
+          $ref: '#/components/responses/Error'
+  /fhir/{resourceType}/{id}/_history/{versionId}:
+    get:
+      tags: [FHIR]
+      operationId: getFhirResourceVersion
+      summary: One version of a resource
+      parameters:
+        - $ref: '#/components/parameters/ResourceType'
+        - $ref: '#/components/parameters/ResourceId'
+        - name: versionId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Raw FHIR resource
+          content:
+            application/fhir+json:
+              schema:
+                $ref: '#/components/schemas/Resource'
+        default:
+          $ref: '#/components/responses/Error'
+  /fhir/{resourceType}/{id}/provenance:
+    get:
+      tags: [Provenance]
+      operationId: getResourceProvenance
+      summary: Signature status of a resource
+      parameters:
+        - $ref: '#/components/parameters/ResourceType'
+        - $ref: '#/components/parameters/ResourceId'
+        - $ref: '#/components/parameters/Subject'
+      responses:
+        '200':
+          description: Wrapped provenance result. With no signatures return `exists` false, `count` 0 and `provenance` [].
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ResourceProvenanceResult'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      tags: [Provenance]
+      operationId: ensureResourceProvenance
+      summary: Create the provenance record if missing (the only write the library makes)
+      parameters:
+        - $ref: '#/components/parameters/ResourceType'
+        - $ref: '#/components/parameters/ResourceId'
+        - $ref: '#/components/parameters/Subject'
+        - name: parentProvenanceId
+          in: query
+          schema: { type: string }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      responses:
+        '200':
+          description: Wrapped provenance result (`created` true when new)
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ResourceProvenanceResult'
+        default:
+          $ref: '#/components/responses/Error'
+  /imaging-study:
+    get:
+      tags: [Imaging]
+      operationId: getImagingStudiesByIdentifier
+      summary: ImagingStudy resources by identifier
+      parameters:
+        - name: system
+          in: query
+          required: true
+          schema: { type: string }
+        - name: value
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Raw FHIR searchset Bundle of ImagingStudy
+          content:
+            application/fhir+json:
+              schema:
+                $ref: '#/components/schemas/Bundle'
+        default:
+          $ref: '#/components/responses/Error'
+  /imaging-study/rendered:
+    get:
+      tags: [Imaging]
+      operationId: getImagingStudyRendered
+      summary: One instance rendered as an image
+      parameters:
+        - $ref: '#/components/parameters/StudyUid'
+        - $ref: '#/components/parameters/SeriesUid'
+        - $ref: '#/components/parameters/InstanceUid'
+      responses:
+        '200':
+          description: Image bytes
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+        default:
+          $ref: '#/components/responses/Error'
+  /imaging-study/dicom:
+    get:
+      tags: [Imaging]
+      operationId: getImagingStudyDicom
+      summary: One instance as a DICOM file (also used for encapsulated PDFs)
+      parameters:
+        - $ref: '#/components/parameters/StudyUid'
+        - $ref: '#/components/parameters/SeriesUid'
+        - $ref: '#/components/parameters/InstanceUid'
+      responses:
+        '200':
+          description: DICOM bytes
+          content:
+            application/dicom:
+              schema: { type: string, format: binary }
+        default:
+          $ref: '#/components/responses/Error'
+  /imaging-study/dicom-web/{path}:
+    get:
+      tags: [Imaging]
+      operationId: dicomWeb
+      summary: WADO-RS passthrough used by the Cornerstone viewer
+      description: Fetched directly with `getAuthHeaders` / `withCredentials`, not through `request`. Only needed when the DICOM viewer is used.
+      parameters:
+        - name: path
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: WADO-RS response (multipart or JSON metadata)
+        default:
+          $ref: '#/components/responses/Error'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: session
+  parameters:
+    ResourceType:
+      name: resourceType
+      in: path
+      required: true
+      schema: { type: string, example: Composition }
+    ResourceId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string }
+    Subject:
+      name: subject
+      in: query
+      description: 'Patient reference, e.g. Patient/{id}'
+      schema: { type: string }
+    StudyUid:
+      name: studyUid
+      in: query
+      required: true
+      schema: { type: string }
+    SeriesUid:
+      name: seriesUid
+      in: query
+      required: true
+      schema: { type: string }
+    InstanceUid:
+      name: instanceUid
+      in: query
+      required: true
+      schema: { type: string }
+  responses:
+    Error:
+      description: Any non-2xx. A JSON body with `message` is shown to the user.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message: { type: string }
+  schemas:
+    Resource:
+      type: object
+      required: [resourceType]
+      properties:
+        resourceType: { type: string }
+        id: { type: string }
+      additionalProperties: true
+    Bundle:
+      type: object
+      required: [resourceType]
+      properties:
+        resourceType: { type: string, example: Bundle }
+        total: { type: integer }
+        entry:
+          type: array
+          items:
+            type: object
+            properties:
+              fullUrl: { type: string }
+              resource:
+                $ref: '#/components/schemas/Resource'
+      additionalProperties: true
+    HistoryBundle:
+      type: object
+      required: [resourceType, type]
+      properties:
+        resourceType: { type: string, enum: [Bundle] }
+        type: { type: string, enum: [history] }
+        total: { type: integer }
+        entry:
+          type: array
+          items:
+            type: object
+            properties:
+              fullUrl: { type: string }
+              resource:
+                type: object
+                properties:
+                  resourceType: { type: string }
+                  id: { type: string }
+                  meta:
+                    type: object
+                    properties:
+                      versionId: { type: string }
+                      lastUpdated: { type: string, format: date-time }
+                additionalProperties: true
+        link:
+          type: array
+          items:
+            type: object
+            required: [relation, url]
+            properties:
+              relation: { type: string }
+              url: { type: string }
+    Paging:
+      type: object
+      required: [totalPages, totalElement, page, size, hasNext, hasPrevious]
+      properties:
+        totalPages: { type: integer }
+        totalElement: { type: integer }
+        page: { type: integer }
+        size: { type: integer }
+        hasNext: { type: boolean }
+        hasPrevious: { type: boolean }
+    CommonResponse:
+      type: object
+      required: [statusCode, message, data, paging]
+      properties:
+        statusCode: { type: integer }
+        message: { type: string }
+        data: {}
+        paging:
+          $ref: '#/components/schemas/Paging'
+    ClaimDetail:
+      type: object
+      description: |
+        Claim record. Only `satusehat_encounter` is needed to load the viewer; the claim and confidence
+        sections read many more optional fields. Full shape: `src/shared/types/claim.ts`.
+      required: [satusehat_encounter]
+      properties:
+        satusehat_encounter:
+          type: array
+          description: Encounter ids to load through `$everything`
+          items: { type: string }
+        nama_pasien: { type: string }
+      additionalProperties: true
+    ProvenanceSummary:
+      type: object
+      required: [id, hasSignatureData, resource]
+      properties:
+        id: { type: string }
+        recorded: { type: string }
+        hasSignatureData: { type: boolean }
+        signer: { type: string, nullable: true }
+        signedDate: { type: string, nullable: true }
+        signatureType: { type: string, nullable: true }
+        resource: { type: object, additionalProperties: true }
+    ResourceProvenanceResult:
+      type: object
+      required: [exists, resourceType, resourceId, targetReference, count, provenance]
+      properties:
+        exists: { type: boolean }
+        created: { type: boolean }
+        resourceType: { type: string }
+        resourceId: { type: string }
+        targetReference: { type: string, example: 'Composition/{id}' }
+        count: { type: integer }
+        provenance:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProvenanceSummary'
+        currentVersionId: { type: string, nullable: true }
+        signedVersionId: { type: string, nullable: true }
+        contentChanged: { type: boolean }

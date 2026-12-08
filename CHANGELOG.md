@@ -1,0 +1,17 @@
+# Changelog
+
+All notable changes are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-08
+
+### Added
+- Sync with claims-console-fe viewer changes since 2026-11-04: cost-detail rework (billing status, uninvoiced items, sortable charge-item table, invoice totals), version-scoped TTE/provenance (`reviewMode`, history signed flags, `IceClient.searchProvenanceByVersionTarget`), `RiskAssessment` renderer, surgical safety checklist, entered-in-error filtering, patient-education categorization, skeleton loading.
+- `IceKitProvider` options `tteMandatoryFacilityCodes` (TTE counts as mandatory in claim confidence) and `onConfidenceComputed` (host can cache the score).
+- `IceKitProvider`, `IceClient` / `createIceClient`, `createFetchRequest`, labels, locale and opt-in caching.
+- `IntegratedViewer` and `ClaimViewer` (EMR detail, cost detail, DICOM, provenance and history).
+- Design tokens (`--ice-*`) and `createIceTheme`.
+- `TteAdapter` for listing and jumping to resources in a host's signing cart.
+- `registerResourceRenderer` for custom FHIR renderers.
+- Optional `/dicom` entry (Cornerstone loaded lazily).

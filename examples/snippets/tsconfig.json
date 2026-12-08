@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": "../..",
+    "paths": {
+      "~/*": ["./src/*"],
+      "@indonesia-casemix-center/ice-kit-ui": ["./src/index.ts"],
+      "@indonesia-casemix-center/ice-kit-ui/dicom": ["./src/dicom/index.ts"]
+    }
+  },
+  "include": ["."]
+}

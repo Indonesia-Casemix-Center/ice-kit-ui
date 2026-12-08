@@ -1,0 +1,59 @@
+# @indonesia-casemix-center/ice-kit-ui
+
+> React 19 + MUI 7 components that show Indonesian casemix claims and FHIR encounters (EMR sections, costs, DICOM imaging, provenance, claim confidence). Data access is injected through an `IceClient`; the library never signs documents and stores nothing in the browser unless you opt in.
+
+## Install
+
+Use the `-dist` git tag (it contains the built `dist/`). The plain `vX.Y.Z` tag does not.
+
+    npm install github:Indonesia-Casemix-Center/ice-kit-ui#v0.1.0-dist     # also: yarn add / bun add
+
+Peers, required: react@19 react-dom@19 @mui/material@7 @emotion/react @emotion/styled @tanstack/react-query@5.
+Peers, "optional" but REQUIRED when you use a bundler (dynamic imports): apexcharts react-apexcharts @cornerstonejs/core @cornerstonejs/tools @cornerstonejs/dicom-image-loader @cornerstonejs/streaming-image-volume-loader.
+npm/bun install required peers only; yarn 1 installs none. Browser only: render client-side in SSR frameworks ('use client' or dynamic import with ssr:false).
+
+## Minimal code
+
+    import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+    import { IceKitProvider, IntegratedViewer, createIceClient, createFetchRequest }
+      from '@indonesia-casemix-center/ice-kit-ui';
+
+    const queryClient = new QueryClient();
+    const client = createIceClient({
+      request: createFetchRequest({ baseUrl: '/api', headers: () => ({ Authorization: `Bearer ${token}` }) }),
+      baseUrl: '/api',
+    });
+
+    <QueryClientProvider client={queryClient}>
+      <IceKitProvider client={client}>
+        <IntegratedViewer
+          fetchKey={sep}                                   // stable id, avoids refetch on re-render
+          fetchStrategy={async () => (await client.getClaimDetailBySep!(sep)).data}
+          breadcrumbConfig={{ heading: 'Claim detail', links: [] }}
+        />
+      </IceKitProvider>
+    </QueryClientProvider>
+
+Encounter-only mode: pass `encounterIds={string[]}` instead of `fetchStrategy`; claim sections hide.
+
+## Rules for agents
+
+- Always wrap in `QueryClientProvider` > `IceKitProvider`. Create `QueryClient` and the client once, outside render.
+- `breadcrumbConfig` is required on `IntegratedViewer`: `{ heading, links: [{ name, href? }] }`.
+- Different backend: implement the `IceClient` interface (types exported) instead of `createIceClient`. Missing feature: return an empty Bundle / [] / empty provenance, do not throw. See examples/snippets/custom-client.ts.
+- Backend responses: encounter bundle and FHIR calls return raw FHIR JSON; claim detail and provenance return `{ statusCode, message, data, paging }`.
+- Default UI text is Indonesian. Override with provider `labels`, `locale`, `currency`.
+- PHI cache is off. `cache={{ encounterBundles: true }}` stores bundles in sessionStorage under `ice-kit:`; call `clearIceKitCache()` on logout.
+- DICOM image requests bypass `request`: pass `getAuthHeaders`/`withCredentials` to `createIceClient` and call `configureCornerstoneAuth` from `@indonesia-casemix-center/ice-kit-ui/dicom`.
+- Do not use real patient data in tests, fixtures or docs. Use synthetic data.
+
+## Docs (relative to this file)
+
+- [Guide index](docs/guide/README.md)
+- [Getting started](docs/guide/getting-started.md): install, peers, first render, SSR
+- [Backend](docs/guide/backend.md): routes, auth, custom IceClient
+- [API contract (OpenAPI 3.0)](docs/guide/openapi.yaml): every route, query and response shape
+- [Reference](docs/guide/reference.md): props, provider options, exports
+- [Troubleshooting](docs/guide/troubleshooting.md)
+- [Type-checked snippets](examples/snippets): basic-viewer.tsx, encounters-only.tsx, custom-client.ts, theme-and-labels.tsx, tte-adapter.tsx, dicom-and-renderers.ts
+- [Runnable demo with mock data](examples/demo/README.md)

@@ -1,0 +1,28 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`categorizeResource > assigns each clinical fixture resource a SOAP category 1`] = `
+{
+  "Composition": null,
+  "Condition": {
+    "section": "A",
+    "subsection": "Diagnosa",
+  },
+  "Encounter": null,
+  "Observation": {
+    "section": "O",
+    "subsection": "Vital Signs",
+  },
+  "Patient": null,
+}
+`;
+
+exports[`fhir-helpers on the synthetic bundle > formats currency and strips html 1`] = `"Rp 1.500.000"`;
+
+exports[`fhir-helpers on the synthetic bundle > formats currency and strips html 2`] = `"-"`;
+
+exports[`fhir-helpers on the synthetic bundle > parses a composition without sections 1`] = `
+{
+  "sections": [],
+  "title": "Synthetic resume",
+}
+`;

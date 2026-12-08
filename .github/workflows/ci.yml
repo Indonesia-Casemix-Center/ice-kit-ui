@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main, development]
+  pull_request:
+    branches: [main, development]
+
+jobs:
+  verify:
+    name: Lint, typecheck, test, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: yarn
+
+      - run: yarn install --frozen-lockfile
+      - run: yarn lint
+      - run: yarn fm:check
+      - run: yarn typecheck
+      - run: yarn test
+      - run: yarn scan
+      - run: yarn build
+      - run: yarn check:bundle
+      - run: npm pack --dry-run

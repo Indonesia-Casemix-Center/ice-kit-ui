@@ -1,0 +1,21 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`groupResourcesBySOAP > groups the synthetic bundle into S/O/A/P sections 1`] = `
+{
+  "other": [],
+  "sections": {
+    "A": {
+      "Diagnosa": [
+        "Condition/00000000-0000-4000-8000-000000000103",
+      ],
+    },
+    "O": {
+      "Vital Signs": [
+        "Observation/00000000-0000-4000-8000-000000000104",
+      ],
+    },
+    "P": {},
+    "S": {},
+  },
+}
+`;

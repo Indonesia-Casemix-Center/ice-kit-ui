@@ -1,0 +1,38 @@
+/* ice-kit-ui design tokens. Names follow shadcn/ui CSS variables so v1.0 can adopt them 1:1. */
+:root {
+  --ice-background: #ffffff;
+  --ice-foreground: #1c252e;
+  --ice-card: #ffffff;
+  --ice-card-foreground: #1c252e;
+  --ice-primary: #00a76f;
+  --ice-primary-foreground: #ffffff;
+  --ice-secondary: #8e33ff;
+  --ice-muted: #f4f6f8;
+  --ice-muted-foreground: #637381;
+  --ice-accent: #f4f6f8;
+  --ice-info: #00b8d9;
+  --ice-success: #22c55e;
+  --ice-warning: #ffab00;
+  --ice-destructive: #ff5630;
+  --ice-border: rgba(145, 158, 171, 0.2);
+  --ice-ring: #00a76f;
+  --ice-radius: 8px;
+  --ice-shadow-sm: 0 1px 2px 0 rgba(145, 158, 171, 0.16);
+  --ice-shadow-md: 0 8px 16px 0 rgba(145, 158, 171, 0.16);
+  --ice-font-sans: 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ice-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.dark,
+[data-theme='dark'] {
+  --ice-background: #141a21;
+  --ice-foreground: #ffffff;
+  --ice-card: #1c252e;
+  --ice-card-foreground: #ffffff;
+  --ice-muted: #28323d;
+  --ice-muted-foreground: #919eab;
+  --ice-accent: #28323d;
+  --ice-border: rgba(145, 158, 171, 0.24);
+  --ice-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.16);
+  --ice-shadow-md: 0 8px 16px 0 rgba(0, 0, 0, 0.24);
+}
