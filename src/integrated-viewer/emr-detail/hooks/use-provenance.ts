@@ -99,9 +99,9 @@ export function useProvenance(targetResource: any, entriesOrEnc: any, encounterI
         if (abortController.signal.aborted) {
           return;
         }
-        const resources = (response.data?.provenance ?? []).map((item) => item.resource);
+        const resources = (response?.provenance ?? []).map((item) => item.resource);
         setApiProvenanceResources(resources);
-        setApiCurrentVersionId(response.data?.currentVersionId ?? null);
+        setApiCurrentVersionId(response?.currentVersionId ?? null);
         // Keep API result for merge, but end the forced-refresh loading window.
         setForceApiProvenance(false);
       })
