@@ -66,6 +66,43 @@ describe('createIceClient', () => {
     );
   });
 
+  describe('envelope unwrapping', () => {
+    const claim = { sep: 'S1', satusehat_encounter: ['e1'] } as any;
+    const prov = { provenance: [], currentVersionId: 'v1' } as any;
+
+    it('unwraps the console envelope by default', async () => {
+      const client = createIceClient({
+        request: makeRequest({ statusCode: 200, message: 'ok', data: claim }) as any,
+      });
+      await expect(client.getClaimDetailBySep!('S1')).resolves.toEqual(claim);
+    });
+
+    it('returns null when the envelope has no data', async () => {
+      const client = createIceClient({ request: makeRequest({ statusCode: 200 }) as any });
+      await expect(client.getResourceProvenance('Composition', 'c1')).resolves.toBeNull();
+    });
+
+    it('uses a user-supplied unwrap for their own envelope', async () => {
+      type Mine<T> = { ok: boolean; result: T };
+      const request = vi.fn(async (c: { url: string }) => ({
+        data: { ok: true, result: c.url.includes('/claims/') ? claim : prov },
+      }));
+      const client = createIceClient<Mine<any>, Mine<any>>({
+        request: request as any,
+        unwrap: { claimDetail: (r) => r.result, provenance: (r) => r.result },
+      });
+      await expect(client.getResourceProvenance('Composition', 'c1')).resolves.toEqual(prov);
+      await expect(client.ensureResourceProvenance('Composition', 'c1')).resolves.toEqual(prov);
+      await expect(client.getClaimDetailBySep!('S1')).resolves.toEqual(claim);
+    });
+
+    it('never unwraps raw FHIR responses', async () => {
+      const bundle = { resourceType: 'Bundle', data: 'keep' };
+      const client = createIceClient({ request: makeRequest(bundle) as any });
+      await expect(client.getEncounterEverything('e1')).resolves.toEqual(bundle);
+    });
+  });
+
   it('exposes the DICOM web root under baseUrl', () => {
     const client = createIceClient({ request: makeRequest() as any, baseUrl: '/api' });
     expect(client.dicomWebRoot).toBe('/api/imaging-study/dicom-web');

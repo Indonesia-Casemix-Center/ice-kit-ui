@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import type { TteCartItem } from '~/provider/types';
-import type { Paging, CommonResponse } from '~/shared/types/common';
 import type { ResourceProvenanceResult } from '~/shared/types/provenance';
 
 import { it, vi, expect, describe, beforeEach } from 'vitest';
@@ -11,16 +10,7 @@ import { useTte } from '~/tte/use-tte';
 
 import { useProvenance } from './use-provenance';
 
-type ProvenanceResponse = CommonResponse<ResourceProvenanceResult>;
-
-const emptyPaging: Paging = {
-  totalPages: 0,
-  totalElement: 0,
-  page: 1,
-  size: 0,
-  hasNext: false,
-  hasPrevious: false,
-};
+type ProvenanceResponse = ResourceProvenanceResult;
 
 const { getResourceProvenance, searchProvenanceByVersionTarget } = vi.hoisted(() => ({
   getResourceProvenance: vi.fn(),
@@ -198,28 +188,23 @@ describe('useProvenance', () => {
 
     await act(async () => {
       resolveFetch({
-        statusCode: 200,
-        message: 'ok',
-        data: {
-          exists: true,
-          resourceType: 'Composition',
-          resourceId: 'comp-1',
-          targetReference,
-          count: 1,
-          provenance: [
-            {
+        exists: true,
+        resourceType: 'Composition',
+        resourceId: 'comp-1',
+        targetReference,
+        count: 1,
+        provenance: [
+          {
+            id: 'prov-api',
+            hasSignatureData: true,
+            resource: {
+              resourceType: 'Provenance',
               id: 'prov-api',
-              hasSignatureData: true,
-              resource: {
-                resourceType: 'Provenance',
-                id: 'prov-api',
-                signature: [{ data: 'signed-jws' }],
-              },
+              signature: [{ data: 'signed-jws' }],
             },
-          ],
-          currentVersionId: 'v1',
-        },
-        paging: emptyPaging,
+          },
+        ],
+        currentVersionId: 'v1',
       });
     });
 
@@ -240,28 +225,23 @@ describe('useProvenance', () => {
     const targetReference = 'Composition/comp-1';
 
     getResourceProvenance.mockResolvedValue({
-      statusCode: 200,
-      message: 'ok',
-      data: {
-        exists: true,
-        resourceType: 'Composition',
-        resourceId: 'comp-1',
-        targetReference,
-        count: 1,
-        provenance: [
-          {
+      exists: true,
+      resourceType: 'Composition',
+      resourceId: 'comp-1',
+      targetReference,
+      count: 1,
+      provenance: [
+        {
+          id: 'prov-unsigned',
+          hasSignatureData: false,
+          resource: {
+            resourceType: 'Provenance',
             id: 'prov-unsigned',
-            hasSignatureData: false,
-            resource: {
-              resourceType: 'Provenance',
-              id: 'prov-unsigned',
-              signature: [],
-            },
+            signature: [],
           },
-        ],
-        currentVersionId: 'v1',
-      },
-      paging: emptyPaging,
+        },
+      ],
+      currentVersionId: 'v1',
     });
 
     mockCart({
@@ -313,28 +293,23 @@ describe('useProvenance', () => {
 
     await act(async () => {
       resolveFetch({
-        statusCode: 200,
-        message: 'ok',
-        data: {
-          exists: true,
-          resourceType: 'Composition',
-          resourceId: 'comp-1',
-          targetReference,
-          count: 1,
-          provenance: [
-            {
+        exists: true,
+        resourceType: 'Composition',
+        resourceId: 'comp-1',
+        targetReference,
+        count: 1,
+        provenance: [
+          {
+            id: 'prov-api',
+            hasSignatureData: true,
+            resource: {
+              resourceType: 'Provenance',
               id: 'prov-api',
-              hasSignatureData: true,
-              resource: {
-                resourceType: 'Provenance',
-                id: 'prov-api',
-                signature: [{ data: 'signed-jws' }],
-              },
+              signature: [{ data: 'signed-jws' }],
             },
-          ],
-          currentVersionId: 'v1',
-        },
-        paging: emptyPaging,
+          },
+        ],
+        currentVersionId: 'v1',
       });
     });
 
@@ -380,28 +355,23 @@ describe('useProvenance', () => {
     const targetReference = 'ServiceRequest/sr-1';
 
     getResourceProvenance.mockResolvedValue({
-      statusCode: 200,
-      message: 'ok',
-      data: {
-        exists: true,
-        resourceType: 'ServiceRequest',
-        resourceId: 'sr-1',
-        targetReference,
-        count: 1,
-        provenance: [
-          {
+      exists: true,
+      resourceType: 'ServiceRequest',
+      resourceId: 'sr-1',
+      targetReference,
+      count: 1,
+      provenance: [
+        {
+          id: 'prov-sr',
+          hasSignatureData: true,
+          resource: {
+            resourceType: 'Provenance',
             id: 'prov-sr',
-            hasSignatureData: true,
-            resource: {
-              resourceType: 'Provenance',
-              id: 'prov-sr',
-              signature: [{ data: 'signed-jws' }],
-            },
+            signature: [{ data: 'signed-jws' }],
           },
-        ],
-        currentVersionId: 'v1',
-      },
-      paging: emptyPaging,
+        },
+      ],
+      currentVersionId: 'v1',
     });
 
     mockCart({

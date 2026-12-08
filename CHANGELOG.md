@@ -4,6 +4,14 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Changed
+- **Breaking (types):** `getClaimDetailBySep`, `getResourceProvenance` and `ensureResourceProvenance` now return the unwrapped payload (`ClaimDetail | null`, `ResourceProvenanceResult | null`) instead of `CommonResponse<T>`.
+
+### Added
+- `createIceClient<TClaimRes, TProvRes>({ unwrap })`: bring your own response envelope. Default still unwraps the console envelope.
+- `createFetchRequest({ parseError })` for custom error bodies.
+- `docs/guide/api-dependencies.md`: every API dependency, the FHIR resources/fields read, and the claim fields needed.
+
 ## [0.1.2] - 2026-12-08
 
 ### Added

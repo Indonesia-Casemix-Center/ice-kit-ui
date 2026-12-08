@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import type { ClaimDetail } from '~/shared/types/claim';
-import type { CommonResponse } from '~/shared/types/common';
 import type { ProvenanceSearchBundle, ResourceProvenanceResult } from '~/shared/types/provenance';
 
 // ----------------------------------------------------------------------
@@ -67,52 +66,85 @@ export type ImagingStudyRenderedParams = {
   instanceUid: string;
 };
 
-/** Everything the viewer needs from a backend. Implement it yourself or use `createIceClient`. */
+/**
+ * Everything the viewer needs from a backend. Implement it yourself or use `createIceClient`.
+ *
+ * Methods are grouped by what they depend on:
+ *  1. FHIR R4 resources: the response is, or wraps, a FHIR resource/Bundle.
+ *  2. Non-FHIR: console-specific data or binary media; no FHIR resource involved.
+ */
 export interface IceClient {
+  // ---- 1. FHIR R4 -------------------------------------------------------
+
+  /** Raw FHIR: `GET /fhir/Encounter/{id}/$everything` -> Bundle. */
   getEncounterEverything(encounterId: string, signal?: AbortSignal): Promise<FhirBundle>;
-  getClaimDetailBySep?(sep: string, signal?: AbortSignal): Promise<CommonResponse<ClaimDetail>>;
+  /** Raw FHIR: `GET /fhir/patient/{id}` -> Patient. Optional. */
   getPatientById?(patientId: string): Promise<FhirResource>;
+  /** Raw FHIR: `GET /fhir/encounter?subject=` -> searchset Bundle. */
   searchEncountersBySubject(patientId: string): Promise<FhirBundle>;
+  /** Raw FHIR: `GET /fhir/CoverageEligibilityResponse?identifier=` -> searchset Bundle. */
   searchCoverageEligibilityResponseBySep(sep: string): Promise<FhirBundle>;
+  /** Raw FHIR: `GET /fhir/{Type}/{id}/_history` -> history Bundle. */
   getFhirResourceHistory(
     resourceType: string,
     resourceId: string,
     signal?: AbortSignal,
     searchParams?: Record<string, string> | URLSearchParams
   ): Promise<FhirHistoryBundle>;
+  /** Raw FHIR: follows a history Bundle `link.next`. */
   fetchFhirHistoryPage(nextUrl: string, signal?: AbortSignal): Promise<FhirHistoryBundle>;
+  /** Raw FHIR: `GET /fhir/{Type}/{id}/_history/{vid}` -> the resource version (vread). */
   getFhirResourceVersion(
     resourceType: string,
     resourceId: string,
     versionId: string,
     signal?: AbortSignal
   ): Promise<unknown>;
-  /** Provenance search pinned to one resource version (`Type/id/_history/{versionId}`). Optional. */
+  /** Raw FHIR: `GET /fhir/Provenance?target=Type/id/_history/{vid}` -> searchset Bundle. Optional. */
   searchProvenanceByVersionTarget?(
     resourceType: string,
     resourceId: string,
     versionId: string,
     signal?: AbortSignal
   ): Promise<ProvenanceSearchBundle>;
+  /**
+   * FHIR-backed: `GET /fhir/{Type}/{id}/provenance`. Describes the FHIR `Provenance` of a FHIR
+   * resource. Your backend may wrap it in any envelope; return the unwrapped result (see
+   * `createIceClient`'s `unwrap`). The viewer reads only `provenance[].resource` (raw FHIR
+   * Provenance) and `currentVersionId`.
+   */
   getResourceProvenance(
     resourceType: string,
     resourceId: string,
     signal?: AbortSignal,
     subject?: string
-  ): Promise<CommonResponse<ResourceProvenanceResult>>;
+  ): Promise<ResourceProvenanceResult | null>;
+  /** FHIR-backed: `POST /fhir/{Type}/{id}/provenance` (creates a FHIR Provenance). */
   ensureResourceProvenance(
     resourceType: string,
     resourceId: string,
     signal?: AbortSignal,
     subject?: string,
     parentProvenanceId?: string
-  ): Promise<CommonResponse<ResourceProvenanceResult>>;
+  ): Promise<ResourceProvenanceResult | null>;
+  /** Raw FHIR: `GET /imaging-study` -> Bundle of ImagingStudy (unwrapped to resources). */
   getImagingStudiesByIdentifier(params: { system: string; value: string }): Promise<FhirResource[]>;
+
+  // ---- 2. Non-FHIR ------------------------------------------------------
+
+  /**
+   * Console model, not FHIR: `GET /claims/{sep}/detail`. Return the unwrapped `ClaimDetail`
+   * (your envelope, if any, is removed by `createIceClient`'s `unwrap`). Optional. The viewer
+   * requires `satusehat_encounter: string[]`; see docs/guide/api-dependencies.md for the rest.
+   */
+  getClaimDetailBySep?(sep: string, signal?: AbortSignal): Promise<ClaimDetail | null>;
+  /** Binary, not FHIR: `GET /imaging-study/rendered` -> image Blob. */
   getImagingStudyRendered(params: ImagingStudyRenderedParams): Promise<Blob>;
+  /** Binary, not FHIR: `GET /imaging-study/dicom` -> DICOM Blob. */
   getImagingStudyDicom(params: ImagingStudyRenderedParams, signal?: AbortSignal): Promise<Blob>;
   /** API root used for direct DICOM (WADO-URI) requests, absolute or root-relative, e.g. `/api`. */
   baseUrl?: string;
-  /** WADO-RS root (e.g. `/api/imaging-study/dicom-web`). */
+  /** WADO-RS (DICOMweb, not FHIR) root, e.g. `/api/imaging-study/dicom-web`. */
   dicomWebRoot?: string;
   /** Extra headers for direct DICOM/PDF fetches (the client's own requests handle auth themselves). */
   getAuthHeaders?(): Record<string, string>;

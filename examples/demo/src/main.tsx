@@ -92,7 +92,7 @@ function App() {
               key={tab}
               fetchKey={`${FIXTURE_SEP}-${tab}`}
               fetchStrategy={async () => ({
-                ...(await mockClient.getClaimDetailBySep!(FIXTURE_SEP)).data,
+                ...(await mockClient.getClaimDetailBySep!(FIXTURE_SEP)),
                 satusehat_encounter: [FIXTURE_IDS.encounter],
               })}
               breadcrumbConfig={{ heading: 'Synthetic claim', links: [] }}

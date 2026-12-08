@@ -10,9 +10,9 @@ const ok = <T,>(data: T) => Promise.resolve(data);
 export const mockClient = {
   baseUrl: '',
   getEncounterEverything: () => ok(bundleMinimal),
-  getClaimDetailBySep: () => ok({ statusCode: 200, message: 'ok', data: claimDetailFixture }),
+  getClaimDetailBySep: () => ok(claimDetailFixture),
   searchEncountersBySubject: () => ok(emptyBundle),
   searchCoverageEligibilityResponseBySep: () => ok(emptyBundle),
   getFhirResourceHistory: () => ok({ resourceType: 'Bundle', type: 'history', entry: [] }),
-  getResourceProvenance: () => ok({ statusCode: 200, message: 'ok', data: null }),
+  getResourceProvenance: () => ok(null),
 } as unknown as IceClient;

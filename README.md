@@ -110,7 +110,7 @@ export function ClaimPage({ sep }: { sep: string }) {
       <IceKitProvider client={client}>
         <IntegratedViewer
           fetchKey={sep}
-          fetchStrategy={async () => (await client.getClaimDetailBySep!(sep)).data}
+          fetchStrategy={async () => (await client.getClaimDetailBySep!(sep))!}
           breadcrumbConfig={{ heading: 'Claim detail', links: [] }}
         />
       </IceKitProvider>
@@ -131,16 +131,35 @@ With axios, pass your instance as `request` (it only needs `({ method, url, para
 
 `createIceClient` calls these routes relative to your `request` base URL. If your backend differs, implement the `IceClient` interface yourself. The full description is in [`docs/guide/openapi.yaml`](./docs/guide/openapi.yaml).
 
+### FHIR R4 (depends on FHIR resources)
+
 | Route | Purpose |
 |---|---|
 | `GET /fhir/Encounter/{id}/$everything` | Encounter bundle |
-| `GET /claims/{sep}/detail` | Claim detail (optional, `getClaimDetailBySep`) |
 | `GET /fhir/patient/{id}`, `GET /fhir/encounter` | Patient and encounter search |
 | `GET /fhir/CoverageEligibilityResponse` | Eligibility by SEP |
 | `GET /fhir/{Type}/{id}/_history[/{vid}]` | Resource history and versions |
-| `GET /fhir/{Type}/{id}/provenance` | Provenance / signature status |
 | `GET /fhir/Provenance?target={Type}/{id}/_history/{vid}` | Version-pinned signature lookup (optional, `searchProvenanceByVersionTarget`) |
-| `GET /imaging-study`, `/imaging-study/rendered`, `/imaging-study/dicom`, `/imaging-study/dicom-web` | Imaging |
+| `GET`, `POST /fhir/{Type}/{id}/provenance` | Provenance of a FHIR resource (`getResourceProvenance`, `ensureResourceProvenance`); FHIR-backed, response wrapped in the console envelope |
+| `GET /imaging-study` | ImagingStudy bundle |
+
+### Non-FHIR
+
+| Route | Purpose |
+|---|---|
+| `GET /claims/{sep}/detail` | Claim detail, console model (optional, `getClaimDetailBySep`) |
+| `GET /imaging-study/rendered`, `/imaging-study/dicom` | Image / DICOM blobs |
+| `/imaging-study/dicom-web` | DICOMweb (WADO-RS) for the viewer |
+
+Claim detail and provenance may come in **your own** response envelope: pass `unwrap` to `createIceClient` (default is the console `{ statusCode, message, data, paging }`). Every route, the exact FHIR resources and fields the viewer reads, and the claim fields it needs are in [`docs/guide/api-dependencies.md`](./docs/guide/api-dependencies.md).
+
+```ts
+type MyRes<T> = { ok: boolean; result: T };
+const client = createIceClient<MyRes<ClaimDetail>, MyRes<ResourceProvenanceResult>>({
+  request,
+  unwrap: { claimDetail: (r) => r.result, provenance: (r) => r.result },
+});
+```
 
 ## Configuration
 

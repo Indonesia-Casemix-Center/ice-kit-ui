@@ -18,22 +18,24 @@ const client = createIceClient({ request: (cfg) => axiosInstance.request(cfg), b
 |---|---|
 | Bearer token | `createFetchRequest({ headers: () => ({ Authorization: ... }) })`, or an axios interceptor |
 | Cookies | `createFetchRequest({ credentials: 'include' })` (default) |
-| DICOM and PDF fetches | They bypass `request`. Pass `getAuthHeaders` and `withCredentials` to `createIceClient`, and call `configureCornerstoneAuth` from `/dicom` for Cornerstone image requests |
+| Cornerstone DICOM image requests | They bypass `request` (the PDF path uses `getImagingStudyDicom`, so it goes through `request`). Pass `getAuthHeaders` and `withCredentials` to `createIceClient`, and call `configureCornerstoneAuth` from `/dicom` for Cornerstone image requests |
 
 ### Routes (relative to the `request` base URL)
+
+Full dependency list, FHIR field requirements and the envelope `unwrap` option: [`api-dependencies.md`](./api-dependencies.md).
 
 Machine-readable version: [`openapi.yaml`](./openapi.yaml) (OpenAPI 3.0). Use it to generate a mock server, a contract test, or your own backend stubs.
 
 | Method | Route | Query | Used for |
 |---|---|---|---|
 | GET | `/fhir/Encounter/{id}/$everything` | | Encounter bundle (FHIR `Bundle`) |
-| GET | `/claims/{sep}/detail` | | Claim detail, wrapped as `{ statusCode, message, data, paging }` |
+| GET | `/claims/{sep}/detail` | | Claim detail (non-FHIR), in your envelope; see [api-dependencies](./api-dependencies.md) |
 | GET | `/fhir/patient/{id}` | | Patient |
 | GET | `/fhir/encounter` | `subject=Patient/{id}` | Other encounters of a patient |
 | GET | `/fhir/CoverageEligibilityResponse` | `identifier={sep}` | Eligibility |
 | GET | `/fhir/{Type}/{id}/_history` | FHIR history params | Version list |
 | GET | `/fhir/{Type}/{id}/_history/{vid}` | | One version |
-| GET | `/fhir/{Type}/{id}/provenance` | `subject` | Signature status, wrapped like claim detail |
+| GET | `/fhir/{Type}/{id}/provenance` | `subject` | Signature status of a FHIR resource, in your envelope |
 | POST | `/fhir/{Type}/{id}/provenance` | `subject`, `parentProvenanceId` | Create provenance (body `{}`) |
 | GET | `/imaging-study` | `system`, `value` | ImagingStudy bundle |
 | GET | `/imaging-study/rendered` | `studyUid`, `seriesUid`, `instanceUid` | JPEG blob |

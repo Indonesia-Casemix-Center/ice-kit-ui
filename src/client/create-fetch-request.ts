@@ -8,6 +8,8 @@ export type CreateFetchRequestOptions = {
   baseUrl?: string;
   headers?: () => Record<string, string>;
   credentials?: RequestCredentials;
+  /** Pull the error text out of YOUR error body. Default: `body.message`. */
+  parseError?: (body: unknown) => string | undefined;
 };
 
 /** `fetch`-based IceRequest, for projects that do not use axios. */
@@ -15,6 +17,7 @@ export function createFetchRequest({
   baseUrl = '',
   headers,
   credentials = 'include',
+  parseError = (body) => (body as { message?: string } | null)?.message,
 }: CreateFetchRequestOptions = {}): IceRequest {
   return async <T>(config: Parameters<IceRequest>[0]) => {
     const url = new URL(`${baseUrl}${config.url}`, 'http://placeholder.local');
@@ -44,7 +47,7 @@ export function createFetchRequest({
       let message = res.statusText;
       try {
         const body = await res.json();
-        message = body?.message ?? message;
+        message = parseError(body) ?? message;
       } catch {
         // non-JSON error body
       }

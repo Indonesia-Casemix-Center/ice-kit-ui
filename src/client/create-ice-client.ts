@@ -1,3 +1,6 @@
+import type { ClaimDetail } from '~/shared/types/claim';
+import type { CommonResponse } from '~/shared/types/common';
+import type { ResourceProvenanceResult } from '~/shared/types/provenance';
 import type {
   IceClient,
   IceRequest,
@@ -32,8 +35,24 @@ export function rewriteFhirHistoryNextUrl(nextUrl: string): string | null {
   }
 }
 
-export type CreateIceClientOptions = {
+/**
+ * Maps YOUR backend's response (with whatever envelope it has) to the payload the viewer needs.
+ * Defaults assume the console envelope `{ statusCode, message, data, paging }`.
+ */
+export type IceUnwrap<TClaimRes, TProvRes> = {
+  claimDetail?: (res: TClaimRes) => ClaimDetail | null | undefined;
+  provenance?: (res: TProvRes) => ResourceProvenanceResult | null | undefined;
+};
+
+const defaultUnwrap = (res: any) => res?.data ?? null;
+
+export type CreateIceClientOptions<
+  TClaimRes = CommonResponse<ClaimDetail>,
+  TProvRes = CommonResponse<ResourceProvenanceResult>,
+> = {
   request: IceRequest;
+  /** Envelope removal for claim detail and provenance. Raw FHIR responses are never unwrapped. */
+  unwrap?: IceUnwrap<TClaimRes, TProvRes>;
   /** Absolute or relative root for direct DICOM-web fetches, e.g. `/api`. Default `''`. */
   baseUrl?: string;
   getAuthHeaders?: () => Record<string, string>;
@@ -41,18 +60,25 @@ export type CreateIceClientOptions = {
 };
 
 /** Client for the claims-console backend endpoints. */
-export function createIceClient({
+export function createIceClient<
+  TClaimRes = CommonResponse<ClaimDetail>,
+  TProvRes = CommonResponse<ResourceProvenanceResult>,
+>({
   request,
+  unwrap,
   baseUrl = '',
   getAuthHeaders,
   withCredentials = true,
-}: CreateIceClientOptions): IceClient {
+}: CreateIceClientOptions<TClaimRes, TProvRes>): IceClient {
   const get = <T>(url: string, extra: Record<string, unknown> = {}) =>
     request<T>({ method: 'GET', url, ...extra }).then((res) => res.data);
+  const unwrapClaim = (res: TClaimRes) => (unwrap?.claimDetail ?? defaultUnwrap)(res) ?? null;
+  const unwrapProv = (res: TProvRes) => (unwrap?.provenance ?? defaultUnwrap)(res) ?? null;
 
   return {
     getEncounterEverything: (id, signal) => get(endpoints.encounterEverything(id), { signal }),
-    getClaimDetailBySep: (sep, signal) => get(endpoints.claimDetail(sep), { signal }),
+    getClaimDetailBySep: (sep, signal) =>
+      get<TClaimRes>(endpoints.claimDetail(sep), { signal }).then(unwrapClaim),
     getPatientById: (id) => get(endpoints.patient(id)),
     searchEncountersBySubject: (patientId) => {
       const subject = patientId.startsWith('Patient/') ? patientId : `Patient/${patientId}`;
@@ -82,21 +108,21 @@ export function createIceClient({
         params: { target: `${type}/${id}/_history/${vid}` },
       }),
     getResourceProvenance: (type, id, signal, subject) =>
-      get(endpoints.provenance(type, id), {
+      get<TProvRes>(endpoints.provenance(type, id), {
         signal,
         params: subject ? { subject } : undefined,
-      }),
+      }).then(unwrapProv),
     ensureResourceProvenance: (type, id, signal, subject, parentProvenanceId) => {
       const params: Record<string, string> = {};
       if (subject) params.subject = subject;
       if (parentProvenanceId) params.parentProvenanceId = parentProvenanceId;
-      return request({
+      return request<TProvRes>({
         method: 'POST',
         url: endpoints.provenance(type, id),
         data: {},
         signal,
         params: Object.keys(params).length ? params : undefined,
-      }).then((res) => res.data as Awaited<ReturnType<IceClient['ensureResourceProvenance']>>);
+      }).then((res) => unwrapProv(res.data));
     },
     getImagingStudiesByIdentifier: (params) =>
       get<FhirBundle>(endpoints.imagingStudy, { params }).then((payload): FhirResource[] =>
