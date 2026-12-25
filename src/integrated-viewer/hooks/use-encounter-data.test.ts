@@ -4,15 +4,14 @@ import { act, waitFor, renderHook } from '@testing-library/react';
 import { useEncounterData } from './use-encounter-data';
 
 const getEncounterEverything = vi.fn();
-const searchEncountersBySubject = vi.fn();
-const client = { getEncounterEverything, searchEncountersBySubject } as any;
+const client = { getEncounterEverything } as any;
 
 describe('useEncounterData with fetchEncounterBundles', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it('uses the batch override, skips per-id and cross-encounter calls, and lists failed ids', async () => {
+  it('uses the batch override, skips per-id calls, and lists failed ids', async () => {
     const fetchEncounterBundles = vi.fn().mockResolvedValue({
       bundles: [{ resourceType: 'Bundle', id: 'b1' }],
       failedIds: ['missing-id'],
@@ -40,10 +39,43 @@ describe('useEncounterData with fetchEncounterBundles', () => {
 
     expect(fetchEncounterBundles).toHaveBeenCalledWith(['enc1', 'missing-id']);
     expect(getEncounterEverything).not.toHaveBeenCalled();
-    expect(searchEncountersBySubject).not.toHaveBeenCalled();
     expect(result.current.encounterEverythings).toHaveLength(1);
     expect(result.current.error).toContain('missing-id');
     expect(onLoadError).not.toHaveBeenCalled();
+  });
+
+  it('loads only the encounters listed on the claim', async () => {
+    getEncounterEverything.mockResolvedValue({
+      resourceType: 'Bundle',
+      entry: [
+        {
+          resource: {
+            resourceType: 'Encounter',
+            serviceProvider: { reference: 'Organization/o1' },
+          },
+        },
+      ],
+    });
+
+    const { result } = renderHook(() =>
+      useEncounterData({
+        client,
+        autoFetch: true,
+        fetchStrategy: async () =>
+          ({
+            sep: '',
+            kode_rs: '',
+            nama_pasien: '',
+            satusehat_patient: 'Patient/p1',
+            satusehat_encounter: ['enc1'],
+          }) as any,
+      })
+    );
+
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    expect(getEncounterEverything.mock.calls.map((call) => call[0])).toEqual(['enc1']);
+    expect(result.current.encounterEverythings).toHaveLength(1);
   });
 
   it('calls onLoadError when the batch fetch throws', async () => {

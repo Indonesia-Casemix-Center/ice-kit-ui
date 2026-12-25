@@ -12,7 +12,6 @@ import { ResourceRenderer } from './emr-detail/components/resource-renderer';
 
 const mockClient: IceClient = {
   getEncounterEverything: vi.fn(),
-  searchEncountersBySubject: vi.fn(),
 } as unknown as IceClient;
 
 const syntheticObservation = {

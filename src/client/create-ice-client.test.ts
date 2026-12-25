@@ -16,21 +16,6 @@ describe('createIceClient', () => {
     );
   });
 
-  it('prefixes the subject with Patient/ when searching encounters', async () => {
-    const request = makeRequest();
-    const client = createIceClient({ request: request as any });
-    await client.searchEncountersBySubject('p-1');
-    await client.searchEncountersBySubject('Patient/p-2');
-    expect(request).toHaveBeenNthCalledWith(
-      1,
-      expect.objectContaining({ params: { subject: 'Patient/p-1' } })
-    );
-    expect(request).toHaveBeenNthCalledWith(
-      2,
-      expect.objectContaining({ params: { subject: 'Patient/p-2' } })
-    );
-  });
-
   it('passes the abort signal to the DICOM download', async () => {
     const request = makeRequest(new Blob());
     const client = createIceClient({ request: request as any });
