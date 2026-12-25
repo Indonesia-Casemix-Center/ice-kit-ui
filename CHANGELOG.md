@@ -5,9 +5,12 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 ## [Unreleased]
 
 ### Changed
+- **Breaking:** the viewer loads only the claim's own encounters. `IceClient.searchEncountersBySubject` and the `GET /fhir/encounter` route are removed.
+- "Obat Saat Kunjungan", "Obat Pulang" and SOAP "Medication (Prescription)" show a medication table instead of a list.
 - **Breaking (types):** `getClaimDetailBySep`, `getResourceProvenance` and `ensureResourceProvenance` now return the unwrapped payload (`ClaimDetail | null`, `ResourceProvenanceResult | null`) instead of `CommonResponse<T>`.
 
 ### Added
+- Medication table: one row per prescription with request, dispense and administration status, expandable detail, and a `MedicationStatement` badge. New `emr.renderers.medication.*` labels.
 - `createIceClient<TClaimRes, TProvRes>({ unwrap })`: bring your own response envelope. Default still unwraps the console envelope.
 - `createFetchRequest({ parseError })` for custom error bodies.
 - `docs/guide/api-dependencies.md`: every API dependency, the FHIR resources/fields read, and the claim fields needed.
