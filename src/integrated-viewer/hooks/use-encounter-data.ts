@@ -218,66 +218,6 @@ export function useEncounterData(options: UseEncounterDataOptions) {
           }
         });
 
-        // Extract the organization/facility ID (serviceProvider reference) from loaded encounters
-        let targetOrgRef: string | null = null;
-        for (const bundle of successfulEncounterEverythings) {
-          const encounterEntry = bundle.entry?.find(
-            (e: any) => e.resource?.resourceType === 'Encounter'
-          );
-          if (encounterEntry?.resource?.serviceProvider?.reference) {
-            targetOrgRef = encounterEntry.resource.serviceProvider.reference;
-            break;
-          }
-        }
-
-        if (targetOrgRef && claim.satusehat_patient) {
-          try {
-            const patientEncountersBundle = await iceClient.searchEncountersBySubject(
-              claim.satusehat_patient
-            );
-            const allEncounters =
-              patientEncountersBundle.entry
-                ?.map((e: any) => e.resource)
-                ?.filter(
-                  (res: any) =>
-                    res?.resourceType === 'Encounter' &&
-                    res?.serviceProvider?.reference === targetOrgRef
-                ) || [];
-
-            // Sort encounters by period.start descending (most recent first)
-            allEncounters.sort((a: any, b: any) => {
-              const startA = a?.period?.start ? new Date(a.period.start).getTime() : 0;
-              const startB = b?.period?.start ? new Date(b.period.start).getTime() : 0;
-              return startB - startA;
-            });
-
-            // Limit to top 10 most recent encounters
-            const recentEncounters = allEncounters.slice(0, 10);
-            const crossEncounterIds = recentEncounters
-              .map((enc: any) => enc.id)
-              .filter((id: string | undefined): id is string => !!id);
-
-            // Find encounter IDs not already fetched
-            const newEncounterIds = crossEncounterIds.filter(
-              (id: string) => !claim.satusehat_encounter.includes(id)
-            );
-
-            if (newEncounterIds.length > 0) {
-              const newEncounterPromises = newEncounterIds.map((id: string) =>
-                iceClient.getEncounterEverything(id)
-              );
-              const newResults = await Promise.allSettled(newEncounterPromises);
-              newResults.forEach((result) => {
-                if (result.status === 'fulfilled') {
-                  successfulEncounterEverythings.push(result.value as EncounterEverythingBundle);
-                }
-              });
-            }
-          } catch (crossError) {
-            console.error('Failed to fetch cross encounters:', crossError);
-          }
-        }
-
         setEncounterEverythings(successfulEncounterEverythings);
 
         let partialError: string | null = null;

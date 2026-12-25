@@ -1907,7 +1907,7 @@ function isMedicationReviewQuestionnaire(resource: any) {
   return qUrl.includes('/questionnaire/q0007') || qUrl === MED_REVIEW_QUESTIONNAIRE.toLowerCase();
 }
 
-function parseReference(ref: any) {
+export function parseReference(ref: any) {
   if (!ref) return null;
   const reference = typeof ref === 'string' ? ref : ref.reference || '';
   if (!reference) return null;

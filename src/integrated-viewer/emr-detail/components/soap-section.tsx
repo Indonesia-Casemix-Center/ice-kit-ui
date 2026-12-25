@@ -4,7 +4,9 @@ import Typography from '@mui/material/Typography';
 import { fDate } from '~/shared/format-time';
 import { useLabels } from '~/provider/ice-kit-provider';
 
+import { MedicationTable } from './medication-table';
 import { ResourceRenderer } from './resource-renderer';
+import { buildResumeMedications } from '../../utils/resume-medications';
 
 type SoapSectionProps = {
   title: string;
@@ -40,6 +42,37 @@ export function SoapSection({ title, subsections, everything = [], options }: So
         {title}
       </Typography>
       {Object.entries(subsections).map(([subsection, resources]) => {
+        if (subsection === 'Medication (Prescription)') {
+          const { rows, others } = buildResumeMedications(resources, everything, {
+            requireAdministration: true,
+          });
+
+          return (
+            <Box key={subsection} sx={{ mb: 2 }}>
+              <Typography variant="subtitle1" sx={{ mb: 1, fontWeight: 600 }}>
+                {subsection} ({rows.length + others.length})
+              </Typography>
+              {others.map((resource: any, idx: number) => (
+                <ResourceRenderer
+                  key={resource.id || idx}
+                  resource={resource}
+                  options={options}
+                  everything={everything}
+                  showCaptions={idx <= 0}
+                />
+              ))}
+              {rows.length > 0 && (
+                <MedicationTable
+                  rows={rows}
+                  everything={everything}
+                  showAdministration
+                  flagIncomplete={false}
+                />
+              )}
+            </Box>
+          );
+        }
+
         const isVitalSigns = subsection.toLowerCase().includes('vital sign');
         const isMedication =
           subsection.toLowerCase().includes('medication') ||

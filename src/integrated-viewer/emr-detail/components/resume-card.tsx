@@ -11,6 +11,7 @@ import { fDate } from '~/shared/format-time';
 import { useLabels } from '~/provider/ice-kit-provider';
 
 import { AnesthesiaCard } from './anesthesia-card';
+import { MedicationTable } from './medication-table';
 import { SurgicalNoteCard } from './surgical-note-card';
 import { DeliveryNoteCard } from './delivery-note-card';
 import { ProcedureNoteCard } from './procedure-note-card';
@@ -18,6 +19,7 @@ import { DocumentTteSection } from './document-tte-section';
 import { DeathCertificateCard } from './death-certificate-card';
 import { CompositionDocTypeRow } from './composition-doc-type-row';
 import { ResourceActionsMenu } from './renderers/resource-actions-menu';
+import { buildResumeMedications } from '../../utils/resume-medications';
 import { ResourceRenderer, CompositionSectionRenderer } from './resource-renderer';
 import {
   lookupRefResource,
@@ -116,6 +118,34 @@ function renderDatedResources(items: any[], allResources: any[]) {
       />
     </Box>
   ));
+}
+
+function renderMedicationSection(
+  { rows, others }: ReturnType<typeof buildResumeMedications>,
+  showAdministration: boolean,
+  allResources: any,
+  noDataLabel: string
+) {
+  if (rows.length === 0 && others.length === 0) {
+    return (
+      <Box sx={{ px: 2, py: 2 }}>
+        <Tag color="default">{noDataLabel}</Tag>
+      </Box>
+    );
+  }
+
+  return (
+    <>
+      {rows.length > 0 && (
+        <MedicationTable
+          rows={rows}
+          everything={allResources}
+          showAdministration={showAdministration}
+        />
+      )}
+      {others.length > 0 && renderDatedResources(others, allResources)}
+    </>
+  );
 }
 
 export function ResumeCards({
@@ -357,13 +387,17 @@ export function ResumeCards({
           .map((ref) => lookupRefResource(ref, resources))
           .filter(Boolean);
 
-        const resourceMedsOnAdmission = medsOnAdmissionRef
-          .map((ref) => lookupRefResource(ref, resources))
-          .filter(Boolean);
+        const medsOnAdmission = buildResumeMedications(
+          medsOnAdmissionRef.map((ref) => lookupRefResource(ref, resources)).filter(Boolean),
+          encounterResources,
+          { requireAdministration: true }
+        );
 
-        const resourceMedsDischarge = medsDischargeRef
-          .map((ref) => lookupRefResource(ref, resources))
-          .filter(Boolean);
+        const medsDischarge = buildResumeMedications(
+          medsDischargeRef.map((ref) => lookupRefResource(ref, resources)).filter(Boolean),
+          encounterResources,
+          { requireAdministration: false }
+        );
 
         const resourcePlanOfCare = planOfCareRef
           .map((ref) => lookupRefResource(ref, resources))
@@ -1012,12 +1046,11 @@ export function ResumeCards({
                     {t('emr.docs.medsOnAdmission', 'Obat Saat Kunjungan')}
                   </Typography>
                 </Box>
-                {resourceMedsOnAdmission.length === 0 ? (
-                  <Box sx={{ px: 2, py: 2 }}>
-                    <Tag color="default">{t('common.noData', 'Tidak ada data')}</Tag>
-                  </Box>
-                ) : (
-                  renderDatedResources(resourceMedsOnAdmission, resources)
+                {renderMedicationSection(
+                  medsOnAdmission,
+                  true,
+                  resources,
+                  t('common.noData', 'Tidak ada data')
                 )}
 
                 {/* 19. Obat Pulang */}
@@ -1027,12 +1060,11 @@ export function ResumeCards({
                     {t('emr.docs.medsDischarge', 'Obat Pulang')}
                   </Typography>
                 </Box>
-                {resourceMedsDischarge.length === 0 ? (
-                  <Box sx={{ px: 2, py: 2 }}>
-                    <Tag color="default">{t('common.noData', 'Tidak ada data')}</Tag>
-                  </Box>
-                ) : (
-                  renderDatedResources(resourceMedsDischarge, resources)
+                {renderMedicationSection(
+                  medsDischarge,
+                  false,
+                  resources,
+                  t('common.noData', 'Tidak ada data')
                 )}
 
                 {/* 20. Perencanaan Perawatan (Plan of Care) */}

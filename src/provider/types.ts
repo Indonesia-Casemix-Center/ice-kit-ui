@@ -80,8 +80,6 @@ export interface IceClient {
   getEncounterEverything(encounterId: string, signal?: AbortSignal): Promise<FhirBundle>;
   /** Raw FHIR: `GET /fhir/patient/{id}` -> Patient. Optional. */
   getPatientById?(patientId: string): Promise<FhirResource>;
-  /** Raw FHIR: `GET /fhir/encounter?subject=` -> searchset Bundle. */
-  searchEncountersBySubject(patientId: string): Promise<FhirBundle>;
   /** Raw FHIR: `GET /fhir/CoverageEligibilityResponse?identifier=` -> searchset Bundle. */
   searchCoverageEligibilityResponseBySep(sep: string): Promise<FhirBundle>;
   /** Raw FHIR: `GET /fhir/{Type}/{id}/_history` -> history Bundle. */

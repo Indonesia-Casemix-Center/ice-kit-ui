@@ -31,7 +31,6 @@ Machine-readable version: [`openapi.yaml`](./openapi.yaml) (OpenAPI 3.0). Use it
 | GET | `/fhir/Encounter/{id}/$everything` | | Encounter bundle (FHIR `Bundle`) |
 | GET | `/claims/{sep}/detail` | | Claim detail (non-FHIR), in your envelope; see [api-dependencies](./api-dependencies.md) |
 | GET | `/fhir/patient/{id}` | | Patient |
-| GET | `/fhir/encounter` | `subject=Patient/{id}` | Other encounters of a patient |
 | GET | `/fhir/CoverageEligibilityResponse` | `identifier={sep}` | Eligibility |
 | GET | `/fhir/{Type}/{id}/_history` | FHIR history params | Version list |
 | GET | `/fhir/{Type}/{id}/_history/{vid}` | | One version |
@@ -48,7 +47,7 @@ Implement `IceClient` yourself. [`custom-client.ts`](../../examples/snippets/cus
 
 Rules of thumb:
 
-- **Required** methods: `getEncounterEverything`, `searchEncountersBySubject`, `searchCoverageEligibilityResponseBySep`, `getFhirResourceHistory`, `fetchFhirHistoryPage`, `getFhirResourceVersion`, `getResourceProvenance`, `ensureResourceProvenance`, `getImagingStudiesByIdentifier`, `getImagingStudyRendered`, `getImagingStudyDicom`.
+- **Required** methods: `getEncounterEverything`, `searchCoverageEligibilityResponseBySep`, `getFhirResourceHistory`, `fetchFhirHistoryPage`, `getFhirResourceVersion`, `getResourceProvenance`, `ensureResourceProvenance`, `getImagingStudiesByIdentifier`, `getImagingStudyRendered`, `getImagingStudyDicom`.
 - **Optional**: `getClaimDetailBySep` (claim mode only), `getPatientById`.
 - No such feature in your server? Return an empty `Bundle`, `[]` or an empty provenance result instead of throwing.
 - `getEncounterEverything` should return a `Bundle` whose `entry[].resource` includes the Encounter and its related resources (Condition, Observation, Procedure, MedicationRequest, ServiceRequest, Composition, ...).

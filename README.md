@@ -136,7 +136,7 @@ With axios, pass your instance as `request` (it only needs `({ method, url, para
 | Route | Purpose |
 |---|---|
 | `GET /fhir/Encounter/{id}/$everything` | Encounter bundle |
-| `GET /fhir/patient/{id}`, `GET /fhir/encounter` | Patient and encounter search |
+| `GET /fhir/patient/{id}` | Patient |
 | `GET /fhir/CoverageEligibilityResponse` | Eligibility by SEP |
 | `GET /fhir/{Type}/{id}/_history[/{vid}]` | Resource history and versions |
 | `GET /fhir/Provenance?target={Type}/{id}/_history/{vid}` | Version-pinned signature lookup (optional, `searchProvenanceByVersionTarget`) |

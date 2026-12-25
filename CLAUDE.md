@@ -17,7 +17,7 @@ Public React library extracted from `claims-console-fe` (`integrated-viewer` + `
 - UI text defaults stay Indonesian but go through the `labels` map; no new hardcoded strings outside it.
 
 ## Conventions (match claims-console-fe/be)
-yarn 1.22.22, node >=20, TS strict, ESLint flat config, Prettier (singleQuote, width 100, es5 commas, lf), vitest + happy-dom + testing-library. Conventional Commits with scope (`feat(client): ...`). Branches: `main`, `development`, `feature/*`. MIT, Copyright (c) 2025 Adiet.
+yarn 1.22.22, node >=20, TS strict, ESLint flat config, Prettier (singleQuote, width 100, es5 commas, lf), vitest + happy-dom + testing-library. Conventional Commits with scope (`feat(client): ...`). Branches: `feature/*` or `refactor/*` -> PR into `development` -> release on `main` (tag `vX.Y.Z`). MIT, Copyright (c) 2025 Adiet.
 
 ## Commands
 `yarn lint` · `yarn typecheck` · `yarn test` · `yarn scan` · `yarn build` must pass before a commit. Always run the `lint-before-commit` skill first (`yarn lint:fix` + `yarn fm:fix`, then `yarn lint`). `grep -rn "from 'src/" src` must return nothing once migration finishes.

@@ -15,7 +15,6 @@ import { IntegratedViewer } from './integrated-viewer';
 
 const client = {
   getEncounterEverything: vi.fn(),
-  searchEncountersBySubject: vi.fn(),
 } as unknown as IceClient;
 
 describe('IntegratedViewer smoke', () => {
