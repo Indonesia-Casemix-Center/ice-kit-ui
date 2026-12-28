@@ -28,7 +28,6 @@ const client = createIceClient<MyRes<ClaimDetail>, MyRes<ResourceProvenanceResul
 | `IceClient` method | Route (default client) | Kind | Called by the library? |
 |---|---|---|---|
 | `getEncounterEverything` | `GET /fhir/Encounter/{id}/$everything` | FHIR `Bundle` | yes (`use-encounter-data`) |
-| `searchEncountersBySubject` | `GET /fhir/encounter?subject=Patient/{id}` | FHIR searchset `Bundle` | yes |
 | `searchCoverageEligibilityResponseBySep` | `GET /fhir/CoverageEligibilityResponse?identifier={sep}` | FHIR searchset `Bundle` | yes (SEP card) |
 | `getFhirResourceHistory`, `fetchFhirHistoryPage` | `GET /fhir/{Type}/{id}/_history` (+ `link.next`) | FHIR history `Bundle` | yes |
 | `getFhirResourceVersion` | `GET /fhir/{Type}/{id}/_history/{vid}` | FHIR resource | yes |

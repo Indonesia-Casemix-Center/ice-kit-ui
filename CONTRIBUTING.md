@@ -21,4 +21,6 @@ yarn lint && yarn typecheck && yarn test && yarn scan && yarn build && yarn chec
 - Do not import Cornerstone from the main entry; keep it behind the lazy DICOM boundary.
 
 ## Commits and branches
-Conventional Commits with scope (`feat(client): ...`). Branches: `main`, `development`, `feature/*`.
+Conventional Commits with scope (`feat(client): ...`). 
+- Branch from `development` as `feature/*` or `refactor/*`, and open the PR against `development`.
+- Release: merge `development` into `main`, then push the `vX.Y.Z` tag on `main`.

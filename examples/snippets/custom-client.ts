@@ -27,7 +27,6 @@ const noProvenance = (resourceType: string, resourceId: string) =>
 export const client = {
   baseUrl: API,
   getEncounterEverything: (id, signal) => getJson(`/Encounter/${id}/$everything`, signal),
-  searchEncountersBySubject: (patientId) => getJson(`/Encounter?subject=Patient/${patientId}`),
   searchCoverageEligibilityResponseBySep: () => Promise.resolve(emptyBundle),
   getFhirResourceHistory: (type, id, signal) => getJson(`/${type}/${id}/_history`, signal),
   fetchFhirHistoryPage: (nextUrl, signal) => getJson(nextUrl, signal),

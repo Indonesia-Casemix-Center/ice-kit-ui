@@ -114,6 +114,11 @@ export function MedicationRenderer({ resource, everything = [] }: MedicationRend
     <Box>
       <Typography variant="body2">
         <strong>{medication}</strong>
+        {resource.resourceType === 'MedicationStatement' && (
+          <Tag color="info" sx={{ ml: 1 }}>
+            {t('emr.renderers.medication.statement')}
+          </Tag>
+        )}
       </Typography>
       <Typography variant="caption" color="text.secondary">
         {status} • {prettyDate(date)}

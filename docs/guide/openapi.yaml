@@ -83,26 +83,6 @@ paths:
                 $ref: '#/components/schemas/Resource'
         default:
           $ref: '#/components/responses/Error'
-  /fhir/encounter:
-    get:
-      tags: [FHIR]
-      operationId: searchEncountersBySubject
-      summary: Encounters of a patient
-      parameters:
-        - name: subject
-          in: query
-          required: true
-          description: 'Patient reference, e.g. Patient/{id}'
-          schema: { type: string }
-      responses:
-        '200':
-          description: Raw FHIR searchset Bundle
-          content:
-            application/fhir+json:
-              schema:
-                $ref: '#/components/schemas/Bundle'
-        default:
-          $ref: '#/components/responses/Error'
   /fhir/CoverageEligibilityResponse:
     get:
       tags: [FHIR]
