@@ -3,6 +3,8 @@ info:
   title: ice-kit-ui backend contract
   version: 0.1.0
   description: |
+    FHIR R4 routes for viewing patient encounters, plus an optional claim route.
+
     Routes that `createIceClient` calls. Paths are relative to the base URL you give `createFetchRequest`
     (for example `/api`). Implement these, or implement the `IceClient` interface directly (see backend.md).
 
@@ -15,9 +17,10 @@ security:
   - bearerAuth: []
   - cookieAuth: []
 tags:
-  - name: Claims
   - name: FHIR
   - name: Provenance
+  - name: Claims
+    description: Claim mode only (optional)
   - name: Imaging
 paths:
   /claims/{sep}/detail:
