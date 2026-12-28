@@ -281,4 +281,4 @@ Contributions are welcome; read [CONTRIBUTING.md](./CONTRIBUTING.md) first. This
 
 ## License
 
-[MIT](./LICENSE) © 2025 Adiet
+[MIT](./LICENSE) © 2025 Console Developer
