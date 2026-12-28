@@ -5,6 +5,7 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 ## [Unreleased]
 
 ### Changed
+- Docs and package metadata lead with FHIR R4 encounters; claim mode is described as optional.
 - **Breaking:** the viewer loads only the claim's own encounters. `IceClient.searchEncountersBySubject` and the `GET /fhir/encounter` route are removed.
 - "Obat Saat Kunjungan", "Obat Pulang" and SOAP "Medication (Prescription)" show a medication table instead of a list.
 - **Breaking (types):** `getClaimDetailBySep`, `getResourceProvenance` and `ensureResourceProvenance` now return the unwrapped payload (`ClaimDetail | null`, `ResourceProvenanceResult | null`) instead of `CommonResponse<T>`.

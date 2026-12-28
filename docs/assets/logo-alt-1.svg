@@ -62,9 +62,9 @@
     <line x1="73" y1="160" x2="95" y2="173"/>
   </g>
 
-  <!-- Right emerald facet (Casemix claim & cost) -->
+  <!-- Right emerald facet (Claim & cost) -->
   <polygon points="128,128 196,87 196,169 128,208" fill="url(#facet-right)"/>
-  <!-- Subtle ascending casemix bars on right facet -->
+  <!-- Subtle ascending cost bars on right facet -->
   <g stroke="#C8FAD6" stroke-opacity="0.65" stroke-width="5" stroke-linecap="round">
     <line x1="150" y1="179" x2="150" y2="161"/>
     <line x1="165" y1="170" x2="165" y2="142"/>

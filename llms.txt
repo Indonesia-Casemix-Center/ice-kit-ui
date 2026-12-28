@@ -1,6 +1,6 @@
 # @indonesia-casemix-center/ice-kit-ui
 
-> React 19 + MUI 7 components that show Indonesian casemix claims and FHIR encounters (EMR sections, costs, DICOM imaging, provenance, claim confidence). Data access is injected through an `IceClient`; the library never signs documents and stores nothing in the browser unless you opt in.
+> React components for FHIR R4 patient encounters: EMR, cost, DICOM and provenance in one viewer. Built on React 19 + MUI 7. Claim mode is optional. Data access is injected through an `IceClient`; the library never signs documents and stores nothing in the browser unless you opt in.
 
 ## Install
 
@@ -27,14 +27,13 @@ npm/bun install required peers only; yarn 1 installs none. Browser only: render 
     <QueryClientProvider client={queryClient}>
       <IceKitProvider client={client}>
         <IntegratedViewer
-          fetchKey={sep}                                   // stable id, avoids refetch on re-render
-          fetchStrategy={async () => (await client.getClaimDetailBySep!(sep))!}
-          breadcrumbConfig={{ heading: 'Claim detail', links: [] }}
+          encounterIds={encounterIds}                      // FHIR Encounter ids
+          breadcrumbConfig={{ heading: 'Encounter viewer', links: [] }}
         />
       </IceKitProvider>
     </QueryClientProvider>
 
-Encounter-only mode: pass `encounterIds={string[]}` instead of `fetchStrategy`; claim sections hide.
+Claim mode (optional): pass `fetchStrategy={async () => (await client.getClaimDetailBySep!(sep))!}` and a stable `fetchKey={sep}` instead of `encounterIds`; claim sections appear.
 
 ## Rules for agents
 

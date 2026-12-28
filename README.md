@@ -4,7 +4,7 @@
 
 <h1>ice-kit-ui</h1>
 
-<p><strong>React components for Indonesian casemix claims and FHIR encounters: EMR, cost, DICOM and TTE history in one viewer.</strong></p>
+<p><strong>React components for FHIR R4 patient encounters: EMR, cost, DICOM and provenance in one viewer.</strong></p>
 
 <p><em>Bring your own backend. Zero app coupling. Lazy-loaded DICOM. Privacy by default.</em></p>
 
@@ -31,6 +31,8 @@
 
 > **Status: pre-release (`0.x`).** The API can still change between minor versions. Built on MUI 7; a shadcn + Tailwind version is planned for 1.0.
 
+The viewer works from FHIR R4 encounters alone; claim mode is an optional add-on. Default labels are Indonesian, and some parsing follows SATUSEHAT / Kemkes code systems.
+
 ## Contents
 
 - [Features](#features)
@@ -46,14 +48,15 @@
 
 ## Features
 
-- **`IntegratedViewer`**: encounter timeline with SOAP, resume, surgical note (with safety checklist), anesthesia, delivery and death-certificate cards, and FHIR resource renderers (observations, conditions, allergies, risk assessments, medications, procedures, documents, and more).
-- **Cost detail**: per-encounter billing status (not invoiced, partially invoiced, invoiced), charge-item table with sorting, and invoice totals.
+- **FHIR encounter viewer** (`IntegratedViewer`): encounter timeline with SOAP, resume, surgical note (with safety checklist), anesthesia, delivery and death-certificate cards.
+- **FHIR resource renderers**: observations, conditions, allergies, risk assessments, medications, procedures, documents and more, plus `registerResourceRenderer` for your own.
 - **Provenance and TTE history**: signature status per resource and per historical version, with an adapter for the host's signing cart.
-- **`ClaimViewer`** and a claim-confidence dock that scores claim completeness across 12 dimensions.
 - **DICOM viewer** (stack and MPR), loaded lazily so the main bundle never pulls in Cornerstone.
+- **Cost detail**: per-encounter billing status (not invoiced, partially invoiced, invoiced), charge-item table with sorting, and invoice totals.
 - **Bring your own backend**: a small `IceClient` interface, a fetch helper, and an OpenAPI description of the expected routes.
-- **Theming and i18n**: console-faithful default theme, `--ice-*` design tokens, Indonesian default labels that you can override per key.
+- **Theming and i18n**: console-faithful default theme, `--ice-*` design tokens, default labels that you can override per key.
 - **Privacy by default**: no persistence unless you opt in; fixtures are synthetic and `yarn scan` guards against leaking real identifiers.
+- **Claim mode (optional)**: claim summary (`ClaimViewer`) and a confidence dock that scores claim completeness across 12 dimensions.
 
 ## Installation
 
@@ -86,6 +89,10 @@ For the exact typography also install `@fontsource-variable/public-sans` and `@f
 
 ## Quick start
 
+### Encounter viewer (FHIR)
+
+Pass FHIR Encounter ids. Bundles come from `client.getEncounterEverything` (or your `fetchEncounterBundles`).
+
 ```tsx
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
@@ -104,6 +111,27 @@ const client = createIceClient({
   baseUrl: '/api', // used for direct DICOM fetches
 });
 
+export function EncounterPage({ encounterIds }: { encounterIds: string[] }) {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <IceKitProvider client={client}>
+        <IntegratedViewer
+          encounterIds={encounterIds}
+          breadcrumbConfig={{ heading: 'Encounter viewer', links: [] }}
+        />
+      </IceKitProvider>
+    </QueryClientProvider>
+  );
+}
+```
+
+With axios, pass your instance as `request` (it only needs `({ method, url, params, data, signal }) => Promise<{ data }>`).
+
+### Claim mode (optional)
+
+Pass `fetchStrategy` instead of `encounterIds` to add the claim sections above the encounters listed on the claim. The imports and `client` are the same as above.
+
+```tsx
 export function ClaimPage({ sep }: { sep: string }) {
   return (
     <QueryClientProvider client={queryClient}>
@@ -119,14 +147,6 @@ export function ClaimPage({ sep }: { sep: string }) {
 }
 ```
 
-With axios, pass your instance as `request` (it only needs `({ method, url, params, data, signal }) => Promise<{ data }>`).
-
-**Without claim data**: to view encounters only, pass `encounterIds` instead of `fetchStrategy`. The claim sections are hidden and bundles come from `client.getEncounterEverything` (or your `fetchEncounterBundles`).
-
-```tsx
-<IntegratedViewer encounterIds={ids} breadcrumbConfig={{ heading: 'Encounter Viewer', links: [] }} />
-```
-
 ## Backend contract
 
 `createIceClient` calls these routes relative to your `request` base URL. If your backend differs, implement the `IceClient` interface yourself. The full description is in [`docs/guide/openapi.yaml`](./docs/guide/openapi.yaml).
@@ -137,7 +157,7 @@ With axios, pass your instance as `request` (it only needs `({ method, url, para
 |---|---|
 | `GET /fhir/Encounter/{id}/$everything` | Encounter bundle |
 | `GET /fhir/patient/{id}` | Patient |
-| `GET /fhir/CoverageEligibilityResponse` | Eligibility by SEP |
+| `GET /fhir/CoverageEligibilityResponse` | Eligibility by claim id (`identifier`) |
 | `GET /fhir/{Type}/{id}/_history[/{vid}]` | Resource history and versions |
 | `GET /fhir/Provenance?target={Type}/{id}/_history/{vid}` | Version-pinned signature lookup (optional, `searchProvenanceByVersionTarget`) |
 | `GET`, `POST /fhir/{Type}/{id}/provenance` | Provenance of a FHIR resource (`getResourceProvenance`, `ensureResourceProvenance`); FHIR-backed, response wrapped in the console envelope |
@@ -147,7 +167,7 @@ With axios, pass your instance as `request` (it only needs `({ method, url, para
 
 | Route | Purpose |
 |---|---|
-| `GET /claims/{sep}/detail` | Claim detail, console model (optional, `getClaimDetailBySep`) |
+| `GET /claims/{sep}/detail` | Claim mode only: claim detail, console model (optional, `getClaimDetailBySep`) |
 | `GET /imaging-study/rendered`, `/imaging-study/dicom` | Image / DICOM blobs |
 | `/imaging-study/dicom-web` | DICOMweb (WADO-RS) for the viewer |
 
