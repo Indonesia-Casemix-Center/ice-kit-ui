@@ -1,6 +1,6 @@
 # ice-kit-ui guide
 
-React components for viewing Indonesian casemix claims and FHIR encounters (EMR, costs, DICOM imaging, provenance, claim confidence).
+React components for FHIR R4 patient encounters: EMR, cost, DICOM and provenance in one viewer. Claim mode is optional.
 
 | I want to... | Read |
 |---|---|
@@ -16,5 +16,5 @@ Concepts in one minute:
 
 - **`IceKitProvider`** holds an `IceClient` (your data access), labels, cache and TTE options. Everything else reads from it.
 - **`IceClient`** is an interface of about 15 async methods that return FHIR JSON. `createIceClient` implements it for the claims-console backend; implement it yourself for any other FHIR server.
-- **`IntegratedViewer`** is the full screen: claim summary, encounters, EMR sections, costs, imaging, history, confidence dock. **`ClaimViewer`** is the claim summary card alone.
+- **`IntegratedViewer`** is the full screen: encounters, EMR sections, costs, imaging and history, plus claim summary and confidence dock in claim mode. **`ClaimViewer`** is the claim summary card alone.
 - The library never writes to your backend except one `POST .../provenance`, and it never signs anything.

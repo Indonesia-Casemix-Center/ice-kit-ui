@@ -30,7 +30,7 @@ npm install apexcharts react-apexcharts @cornerstonejs/core @cornerstonejs/tools
 
 ## 3. Render the viewer
 
-Wrap the viewer in `QueryClientProvider` and `IceKitProvider`. Full file: [`examples/snippets/basic-viewer.tsx`](../../examples/snippets/basic-viewer.tsx).
+Wrap the viewer in `QueryClientProvider` and `IceKitProvider`. Full files: [`encounters-only.tsx`](../../examples/snippets/encounters-only.tsx) and, for claim mode, [`basic-viewer.tsx`](../../examples/snippets/basic-viewer.tsx).
 
 ```tsx
 const client = createIceClient({
@@ -41,9 +41,8 @@ const client = createIceClient({
 <QueryClientProvider client={queryClient}>
   <IceKitProvider client={client}>
     <IntegratedViewer
-      fetchKey={sep}
-      fetchStrategy={async () => (await client.getClaimDetailBySep!(sep))!}
-      breadcrumbConfig={{ heading: 'Claim detail', links: [] }}
+      encounterIds={encounterIds}
+      breadcrumbConfig={{ heading: 'Encounter viewer', links: [] }}
     />
   </IceKitProvider>
 </QueryClientProvider>
@@ -53,8 +52,8 @@ Two modes:
 
 | Mode | You pass | Result |
 |---|---|---|
-| Claim | `fetchStrategy` returning a `ClaimDetail` | Claim sections plus every encounter listed in `claim.satusehat_encounter` |
-| Encounters only | `encounterIds: string[]` | Encounter sections only; claim sections hidden |
+| Encounter viewer (FHIR) | `encounterIds: string[]` | Encounter sections |
+| Claim (optional) | `fetchStrategy` returning a `ClaimDetail` | Claim sections plus every encounter listed in `claim.satusehat_encounter` |
 
 Always pass a stable `fetchKey` in claim mode (for example the SEP). Without it, a re-render of your page can refetch everything.
 
@@ -62,7 +61,7 @@ Always pass a stable `fetchKey` in claim mode (for example the SEP). Without it,
 
 The components use browser APIs. Render them on the client:
 
-- Next.js App Router: put the code in a file that starts with `'use client'`, or load it with `next/dynamic(() => import('./claim-page'), { ssr: false })`.
+- Next.js App Router: put the code in a file that starts with `'use client'`, or load it with `next/dynamic(() => import('./encounter-page'), { ssr: false })`.
 - Create the `QueryClient` and the `IceClient` once per browser session, not on every render.
 
 ## 5. Make it look right

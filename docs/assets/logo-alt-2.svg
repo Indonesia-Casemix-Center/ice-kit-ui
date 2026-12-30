@@ -24,7 +24,7 @@
     </linearGradient>
   </defs>
 
-  <!-- Back layer: FHIR / Casemix base card -->
+  <!-- Back layer: FHIR base card -->
   <rect x="22" y="22" width="148" height="162" rx="28" fill="url(#layer-back)"/>
 
   <!-- Middle layer: Frosted Ice Cyan imaging & cost card -->

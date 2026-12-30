@@ -1,7 +1,8 @@
 {
   "name": "@indonesia-casemix-center/ice-kit-ui",
   "version": "0.1.2",
-  "description": "Reusable React UI kit for Indonesian casemix claim and FHIR encounter viewing.",
+  "description": "React components for FHIR R4 patient encounters: EMR, cost, DICOM and provenance in one viewer.",
+  "keywords": ["fhir", "fhir-r4", "react", "emr", "dicom", "satusehat"],
   "license": "MIT",
   "author": "Indonesia Casemix Center",
   "repository": {

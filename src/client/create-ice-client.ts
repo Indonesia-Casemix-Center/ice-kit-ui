@@ -80,10 +80,6 @@ export function createIceClient<
     getClaimDetailBySep: (sep, signal) =>
       get<TClaimRes>(endpoints.claimDetail(sep), { signal }).then(unwrapClaim),
     getPatientById: (id) => get(endpoints.patient(id)),
-    searchEncountersBySubject: (patientId) => {
-      const subject = patientId.startsWith('Patient/') ? patientId : `Patient/${patientId}`;
-      return get(endpoints.encounters, { params: { subject } });
-    },
     searchCoverageEligibilityResponseBySep: (sep) =>
       get(endpoints.coverageEligibilityResponse, { params: { identifier: sep } }),
     getFhirResourceHistory: (type, id, signal, searchParams) => {

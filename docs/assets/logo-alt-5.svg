@@ -14,7 +14,7 @@
   <!-- Back pane (Ice / FHIR) -->
   <rect x="30" y="30" width="146" height="146" rx="34" fill="url(#pane-back)"/>
 
-  <!-- Front pane (Casemix UI Kit) -->
+  <!-- Front pane (FHIR UI Kit) -->
   <rect x="80" y="80" width="146" height="146" rx="34" fill="url(#pane-front)"/>
 
   <!-- Crisp clinical cross -->

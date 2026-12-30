@@ -71,7 +71,7 @@ DKE = Dokumen Klaim Elektronik (electronic claim document, FHIR bundle). SEP = S
 | Q3 (D12) | **Publish the full `ClaimDetail` type** (314 lines). | Module 04/11: copy as-is, but still scan its comments/examples for real data in P4. |
 | Q4 (D13) | **Keep `dayjs`** as a runtime dependency. | Module 04/13. |
 | Q5 (D14) | **`~/*` alias** → `./src/*`. | Configure in tsconfig `paths`, vitest (`resolve.alias`), tsup/esbuild; verify emitted `.d.ts` has no unresolved `~/` (module 13 / M00.2). |
-| Q6 (D15) | LICENSE holder stays **"Adiet"** (MIT, 2025). | none |
+| Q6 (D15) | LICENSE holder stays **"Adiet"** (MIT, 2025). | Superseded 2026-12-28: the holder is now "Console Developer". |
 | Q7 (D16) | Indonesian DKE/clinical text and public Kemkes/SatuSehat URLs are **OK to publish**. | Still scrub staging hosts and real-looking identifiers (module 12 §C). |
 
 No open questions remain. Add new ones here with date.
